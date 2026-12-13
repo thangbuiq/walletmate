@@ -319,6 +319,7 @@ export function SmartInput({
 function friendlyError(err: unknown, fallback: string): string {
   // Network failures carry raw browser text ("Failed to fetch"): hide it.
   if (err instanceof TypeError) return fallback;
+  if (err instanceof DOMException) return fallback;
   const message = err instanceof Error ? err.message : "";
   if (message.startsWith("Network error")) return fallback;
   try {

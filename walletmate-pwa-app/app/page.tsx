@@ -11,14 +11,13 @@ import {
   RefreshCw,
 } from "lucide-react";
 import Scene3D from "@/components/scene-3d";
-import { SmoothScrollProvider } from "@/components/smooth-scroll-provider";
 import { AnimatedContainer } from "@/components/ui/animated-container";
 
 export default function LandingPage() {
   return (
-    <SmoothScrollProvider>
+    <>
       <LandingContent />
-    </SmoothScrollProvider>
+    </>
   );
 }
 

@@ -1,24 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Doto, Handjet, Space_Grotesk, Space_Mono } from "next/font/google";
+import { Space_Grotesk, Space_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import "./design.css";
 import { Providers } from "@/components/shared/providers";
 import { PALETTE_BOOT_SCRIPT, PALETTE_CSS } from "@/lib/palette";
 
-// Dot-matrix display type. Doto has no Vietnamese glyphs, Handjet does.
-const doto = Doto({
-  subsets: ["latin", "latin-ext"],
+// Dot-matrix display type: Doto with the Vietnamese letters added to it
+// (scripts/build-doto-vn.py).
+const doto = localFont({
+  src: "./fonts/doto-vn.woff2",
   variable: "--font-doto",
-  // Roundness: draws the matrix with round dots instead of square pixels.
-  axes: ["ROND"],
-  display: "swap",
-});
-
-const handjet = Handjet({
-  subsets: ["latin", "vietnamese"],
-  variable: "--font-handjet",
-  // Element shape and grid: what turns its pixels into dots.
-  axes: ["ELSH", "ELGR"],
+  weight: "100 900",
   display: "swap",
 });
 
@@ -72,7 +65,7 @@ export default function RootLayout({
         <style dangerouslySetInnerHTML={{ __html: PALETTE_CSS }} />
       </head>
       <body
-        className={`${doto.variable} ${handjet.variable} ${spaceGrotesk.variable} ${spaceMono.variable} min-h-screen bg-background text-foreground antialiased font-sans`}
+        className={`${doto.variable} ${spaceGrotesk.variable} ${spaceMono.variable} min-h-screen bg-background text-foreground antialiased font-sans`}
       >
         <Providers>{children}</Providers>
       </body>

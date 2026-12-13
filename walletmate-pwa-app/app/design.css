@@ -6,18 +6,12 @@
 
 /* Set on body, where next/font defines its variables. */
 body {
-  --dot-font:
-    var(--font-doto), var(--font-handjet), var(--font-grotesk), sans-serif;
+  --dot-font: var(--font-doto), var(--font-grotesk), sans-serif;
   background-image: radial-gradient(
     color-mix(in srgb, var(--border) 72%, transparent) 1px,
     transparent 1px
   );
   background-size: 18px 18px;
-}
-
-/* Vietnamese: lead with Handjet, never mix two fonts inside one word. */
-html:lang(vi) body {
-  --dot-font: var(--font-handjet), var(--font-grotesk), sans-serif;
 }
 
 /* Selection marks and switched-on toggles. */
@@ -44,14 +38,8 @@ html.light[data-palette="nothing"] {
 html :is(h1, h2, h3, .eyebrow, .display-text) {
   text-transform: uppercase;
   font-family: var(--dot-font);
-  /* In a dot font weight is the dot size: 600 keeps round dots readable. */
   font-weight: 600;
   letter-spacing: 0;
-  /* Round dots in Handjet; Doto ignores these axes. */
-  font-variation-settings:
-    "ROND" 100,
-    "ELSH" 16,
-    "ELGR" 1;
 }
 
 /* Money stays in mono: far easier to read than dot matrix. */
@@ -66,7 +54,9 @@ html .eyebrow {
   font-size: 1rem;
   letter-spacing: 0.08em;
   /* Thin dot letters fade out in the dim text color. */
-  color: color-mix(in srgb, var(--foreground) 85%, var(--background));
+  color: var(--foreground);
+  /* Fattens the dots, which are hairline at this size. */
+  -webkit-text-stroke: 0.3px currentColor;
 }
 
 html h3:not(.eyebrow) {

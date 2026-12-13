@@ -191,6 +191,8 @@ export const translations = {
     themeDark: "Tối",
     language: "Ngôn ngữ",
     account: "Tài khoản",
+    signedInWithGithub: "Bạn đã đăng nhập với GitHub",
+    demoAccountNotice: "Đây chỉ là tài khoản demo.",
 
     // Auth
     signIn: "Đăng nhập",
@@ -411,6 +413,8 @@ export const translations = {
     themeDark: "Dark",
     language: "Language",
     account: "Account",
+    signedInWithGithub: "Signed in with GitHub as",
+    demoAccountNotice: "This is only a demo account.",
 
     // Auth
     signIn: "Sign in",

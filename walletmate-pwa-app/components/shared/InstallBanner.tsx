@@ -57,7 +57,10 @@ export function InstallBanner() {
         </button>
       </div>
       {showSteps && state !== "native" && (
-        <p role="status" className="mx-auto max-w-[940px] py-1 text-primary">
+        <p
+          role="status"
+          className="mx-auto mt-3 max-w-[940px] py-1 text-primary"
+        >
           {t(state === "ios" ? "installStepsIos" : "installStepsManual")}
         </p>
       )}

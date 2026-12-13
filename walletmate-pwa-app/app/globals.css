@@ -238,10 +238,14 @@ h3 {
 /* Global transitions - minimal & purposeful */
 * {
   transition:
-    color 0.15s linear,
-    background-color 0.15s linear,
-    border-color 0.15s linear,
-    opacity 0.15s linear;
+    color 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    opacity 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease,
+    translate 0.2s ease,
+    scale 0.2s ease;
 }
 
 /* Entry animation */
@@ -335,22 +339,43 @@ hr {
   margin: 48px 0;
 }
 
-/* Scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
+/* Scrollbars are hidden in both directions; everything still scrolls. */
+* {
+  scrollbar-width: none;
 }
 
-::-webkit-scrollbar-track {
-  background: var(--background);
+*::-webkit-scrollbar {
+  display: none;
 }
 
-::-webkit-scrollbar-thumb {
-  background: var(--border);
-  border-radius: 3px;
+html {
+  scroll-behavior: smooth;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: var(--muted);
+/* Opacity only: a transform would trap the fixed overlays inside the page. */
+.page-enter {
+  animation: fade-in 0.25s ease-out both;
+}
+
+/* iOS gives date fields an intrinsic width that overflows narrow screens. */
+input[type="date"] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+}
+
+input[type="date"]::-webkit-date-and-time-value {
+  min-height: 1.7em;
+  margin: 0;
+  text-align: left;
+}
+
+@media (min-width: 640px) {
+  input[type="date"]::-webkit-date-and-time-value {
+    text-align: right;
+  }
 }
 
 /* ============================================

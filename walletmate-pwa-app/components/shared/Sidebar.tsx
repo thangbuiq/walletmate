@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { AccountStatus } from "@/components/shared/AccountStatus";
 import { PrivacySwitch } from "@/components/shared/PrivacySwitch";
 import { PalettePicker } from "@/components/shared/PalettePicker";
 import Link from "next/link";
@@ -31,7 +32,7 @@ export function Sidebar() {
   }, []);
 
   return (
-    <aside className="sticky top-0 hidden h-screen w-[220px] border-r border-border bg-card md:flex md:flex-col">
+    <aside className="sticky top-0 hidden h-screen w-[220px] overflow-y-auto border-r border-border bg-card md:flex md:flex-col">
       {/* Logo area */}
       <div className="px-6 pt-6 pb-4">
         <Link href="/dashboard" className="font-serif text-xl text-foreground">
@@ -164,6 +165,7 @@ export function Sidebar() {
 
       {/* Sign out */}
       <div className="px-3 pb-6">
+        <AccountStatus className="px-3 pb-2 text-xs" />
         <button
           onClick={() => signOut({ callbackUrl: "/login" })}
           className="flex w-full items-center gap-2 rounded-[3px] px-3 py-2 font-mono text-[0.75rem] uppercase tracking-[0.1em] text-text-dim transition-colors hover:text-foreground cursor-pointer"

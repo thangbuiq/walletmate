@@ -1,8 +1,8 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useId, useState, useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
-import { Check } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import {
   applyPalette,
@@ -24,7 +24,8 @@ const usePalette = createStoredChoice<PaletteId>(
 /**
  * Theme picker. Each swatch is a tiny screen drawn in that theme's colors for
  * the current light/dark mode: background, a card with text and an accent
- * button, and a row of its chart colors.
+ * button, and a row of its chart colors. The compact one (desktop sidebar)
+ * stays folded behind the current theme's name until asked for.
  */
 export function PalettePicker({ compact = false }: { compact?: boolean }) {
   const { t } = useI18n();
@@ -37,14 +38,19 @@ export function PalettePicker({ compact = false }: { compact?: boolean }) {
   );
   const mode = mounted && resolvedTheme === "light" ? "light" : "dark";
   const [palette, setPalette] = usePalette();
+  const [open, setOpen] = useState(false);
+  const gridId = useId();
+  const current = PALETTES.find((p) => p.id === palette) ?? PALETTES[0];
 
   const choose = (id: PaletteId) => {
     setPalette(id);
     applyPalette(id);
+    setOpen(false);
   };
 
-  return (
+  const grid = (
     <div
+      id={gridId}
       role="radiogroup"
       aria-label={t("colorTheme")}
       className={cn("grid gap-2", compact ? "grid-cols-2" : "grid-cols-3")}
@@ -124,6 +130,38 @@ export function PalettePicker({ compact = false }: { compact?: boolean }) {
           </button>
         );
       })}
+    </div>
+  );
+
+  if (!compact) return grid;
+
+  return (
+    <div className="space-y-2">
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
+        aria-controls={open ? gridId : undefined}
+        aria-label={`${t("colorTheme")}: ${current.name}`}
+        className="flex min-h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-[3px] border border-border px-3 font-sans text-[0.8rem] text-foreground"
+      >
+        <span className="flex min-w-0 items-center gap-2">
+          <span
+            aria-hidden="true"
+            className="h-3 w-3 shrink-0 rounded-full"
+            style={{ backgroundColor: current[mode].primary }}
+          />
+          <span className="truncate">{current.name}</span>
+        </span>
+        <ChevronDown
+          className={cn(
+            "h-4 w-4 shrink-0 transition-transform",
+            open && "rotate-180",
+          )}
+          aria-hidden="true"
+        />
+      </button>
+      {open && grid}
     </div>
   );
 }

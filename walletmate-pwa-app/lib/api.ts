@@ -1,3 +1,4 @@
+import { fetchWithRetry } from "@/lib/retry";
 import type { ParsedExpense } from "@/lib/validations/parse";
 
 const API_URL =
@@ -14,11 +15,14 @@ export async function parseText(
   text: string,
   language: "vi" | "en",
 ): Promise<ParsedExpense> {
-  const res = await fetch(`${API_URL}/api/parse-text`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ text, language }),
-  });
+  const res = await fetchWithRetry((signal) =>
+    fetch(`${API_URL}/api/parse-text`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, language }),
+      signal,
+    }),
+  );
 
   if (!res.ok) {
     const error = await res.json();
@@ -42,10 +46,13 @@ export async function parseImage(file: File): Promise<ParsedExpense> {
 
   let res: Response;
   try {
-    res = await fetch(`${API_URL}/api/parse-image`, {
-      method: "POST",
-      body: formData,
-    });
+    res = await fetchWithRetry((signal) =>
+      fetch(`${API_URL}/api/parse-image`, {
+        method: "POST",
+        body: formData,
+        signal,
+      }),
+    );
   } catch (err) {
     console.error("[parseImage] Fetch failed:", err);
     throw new Error(
