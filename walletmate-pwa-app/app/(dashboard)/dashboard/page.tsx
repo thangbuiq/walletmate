@@ -317,6 +317,7 @@ export default function DashboardPage() {
               <button
                 type="button"
                 onClick={() => setOverviewMode("month")}
+                aria-pressed={overviewMode === "month"}
                 className={`min-h-11 px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em] transition-colors ${
                   overviewMode === "month"
                     ? "bg-primary text-primary-foreground"
@@ -328,6 +329,7 @@ export default function DashboardPage() {
               <button
                 type="button"
                 onClick={() => setOverviewMode("year")}
+                aria-pressed={overviewMode === "year"}
                 className={`min-h-11 border-l border-border px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em] transition-colors ${
                   overviewMode === "year"
                     ? "bg-primary text-primary-foreground"
@@ -366,7 +368,7 @@ export default function DashboardPage() {
                       {item.label}
                     </p>
                   </div>
-                  <p className="mt-2 min-w-0 font-mono text-[0.82rem] font-medium leading-snug text-foreground tabular-nums [overflow-wrap:anywhere] min-[430px]:text-sm sm:text-xl">
+                  <p className="display-number mt-2 min-w-0 font-mono text-[0.82rem] font-medium leading-snug text-foreground tabular-nums [overflow-wrap:anywhere] min-[430px]:text-sm sm:text-xl">
                     <MaskedAmount
                       value={item.value}
                       sensitive={item.isIncomeRelated}

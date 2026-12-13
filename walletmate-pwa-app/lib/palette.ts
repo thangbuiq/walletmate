@@ -1,5 +1,6 @@
 /**
- * Color themes: Classic plus eight of the most loved editor themes. Each has a dark and a light variant; light/dark is chosen
+ * Color themes: Classic, seven of the most loved editor themes and a monochrome
+ * "Nothing" theme (extra styling in app/nothing.css). Each has a dark and a light variant; light/dark is chosen
  * separately (next-themes), the theme picks the whole palette: surfaces,
  * text, accent, semantic colors and chart colors.
  *
@@ -444,54 +445,54 @@ export const PALETTES = [
     },
   },
   {
-    id: "rosepine",
-    name: "Rosé Pine",
+    id: "nothing",
+    name: "Nothing",
     dark: {
-      name: "Main",
-      bg: "#191724",
-      card: "#1f1d2e",
-      border: "#26233a",
-      fg: "#e0def4",
-      dim: "#908caa",
-      muted: "#6e6a86",
-      primary: "#ebbcba",
-      onPrimary: "#191724",
-      red: "#eb6f92",
-      green: "#9ccfd8",
-      yellow: "#f6c177",
+      name: "OLED",
+      bg: "#000000",
+      card: "#141414",
+      border: "#262626",
+      fg: "#ffffff",
+      dim: "#8e8e93",
+      muted: "#8e8e93",
+      primary: "#ffffff",
+      onPrimary: "#000000",
+      red: "#d71921",
+      green: "#ffffff",
+      yellow: "#8e8e93",
       charts: [
-        "#ebbcba",
-        "#c4a7e7",
-        "#f6c177",
-        "#9ccfd8",
-        "#31748f",
-        "#eb6f92",
-        "#908caa",
-        "#524f67",
+        "#ffffff",
+        "#8e8e93",
+        "#d1d1d6",
+        "#5c5c60",
+        "#e8e8ed",
+        "#74747a",
+        "#b8b8bd",
+        "#48484c",
       ],
     },
     light: {
-      name: "Dawn",
-      bg: "#faf4ed",
-      card: "#fffaf3",
-      border: "#dfdad9",
-      fg: "#575279",
-      dim: "#797593",
-      muted: "#9893a5",
-      primary: "#d7827e",
-      onPrimary: "#fffaf3",
-      red: "#b4637a",
-      green: "#286983",
-      yellow: "#ea9d34",
+      name: "Paper",
+      bg: "#f4f4f2",
+      card: "#ffffff",
+      border: "#dededb",
+      fg: "#000000",
+      dim: "#5c5c60",
+      muted: "#6e6e73",
+      primary: "#000000",
+      onPrimary: "#f4f4f2",
+      red: "#d71921",
+      green: "#000000",
+      yellow: "#5c5c60",
       charts: [
-        "#d7827e",
-        "#907aa9",
-        "#ea9d34",
-        "#56949f",
-        "#286983",
-        "#b4637a",
-        "#797593",
-        "#cecacd",
+        "#000000",
+        "#8e8e93",
+        "#3a3a3c",
+        "#b4b4b8",
+        "#1c1c1e",
+        "#74747a",
+        "#58585c",
+        "#c9c9cc",
       ],
     },
   },
@@ -541,10 +542,15 @@ export const PALETTE_CSS = PALETTES.filter((p) => p.id !== "classic")
   ])
   .join("\n");
 
-/** Runs before the first paint so a saved theme never flashes the default. */
-export const PALETTE_BOOT_SCRIPT = `try{var p=localStorage.getItem(${JSON.stringify(
+/**
+ * Runs before the first paint so a saved theme never flashes the default.
+ * Nothing replaced Rosé Pine, so its users are moved over.
+ */
+export const PALETTE_BOOT_SCRIPT = `try{var k=${JSON.stringify(
   PALETTE_STORAGE_KEY,
-)});if(p&&${JSON.stringify(PALETTES.map((p) => p.id))}.indexOf(p)>=0)document.documentElement.dataset.palette=p}catch(e){}`;
+)},p=localStorage.getItem(k);if(p==="rosepine"){p="nothing";localStorage.setItem(k,p)}if(p&&${JSON.stringify(
+  PALETTES.map((p) => p.id),
+)}.indexOf(p)>=0)document.documentElement.dataset.palette=p}catch(e){}`;
 
 /** Switches the page to a theme right away (the boot script covers reloads). */
 export function applyPalette(id: PaletteId) {

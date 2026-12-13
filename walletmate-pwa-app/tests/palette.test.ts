@@ -30,4 +30,18 @@ describe("palettes", () => {
     expect(PALETTE_BOOT_SCRIPT).toContain('"catppuccin"');
     expect(PALETTE_BOOT_SCRIPT).toContain("indexOf(p)>=0");
   });
+
+  test("boot script moves Rosé Pine users to Nothing", () => {
+    const saved = new Map([["walletmate-palette", "rosepine"]]);
+    const dataset: Record<string, string> = {};
+    new Function("localStorage", "document", PALETTE_BOOT_SCRIPT)(
+      {
+        getItem: (k: string) => saved.get(k) ?? null,
+        setItem: (k: string, v: string) => saved.set(k, v),
+      },
+      { documentElement: { dataset } },
+    );
+    expect(saved.get("walletmate-palette")).toBe("nothing");
+    expect(dataset.palette).toBe("nothing");
+  });
 });

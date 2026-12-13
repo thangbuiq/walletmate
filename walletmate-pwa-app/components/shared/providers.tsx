@@ -5,6 +5,7 @@ import { SessionProvider } from "next-auth/react";
 import { ThemeProvider } from "next-themes";
 import { useState } from "react";
 import { I18nProvider } from "@/lib/i18n";
+import { PwaZoomLock } from "@/components/shared/PwaZoomLock";
 import { ConfirmDialogProvider } from "@/components/ui/confirm-dialog";
 import { Toaster } from "@/components/ui/sonner";
 import { useOfflineSync } from "@/hooks/use-transactions";
@@ -38,6 +39,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
         <I18nProvider>
           <QueryClientProvider client={queryClient}>
             <OfflineSync />
+            <PwaZoomLock />
             <ConfirmDialogProvider>
               {children}
               <Toaster />

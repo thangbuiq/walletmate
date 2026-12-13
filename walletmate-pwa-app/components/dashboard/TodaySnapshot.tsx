@@ -42,7 +42,7 @@ export function TodaySnapshot({
         <dt className="truncate font-sans text-xs text-muted">
           {t("snapshotToday")}
         </dt>
-        <dd className="mt-1 truncate font-mono text-[0.95rem] font-medium text-foreground sm:text-lg">
+        <dd className="display-number mt-1 truncate font-mono text-[0.95rem] font-medium text-foreground sm:text-lg">
           {snap ? formatCompactCurrency(snap.spentToday, currency) : " "}
         </dd>
         <dd className="mt-0.5 truncate font-sans text-[0.7rem] text-muted">
@@ -57,7 +57,7 @@ export function TodaySnapshot({
         <dt className="truncate font-sans text-xs text-muted">
           {t("snapshotMonth")}
         </dt>
-        <dd className="mt-1 truncate font-mono text-[0.95rem] font-medium text-foreground sm:text-lg">
+        <dd className="display-number mt-1 truncate font-mono text-[0.95rem] font-medium text-foreground sm:text-lg">
           {snap ? formatCompactCurrency(snap.spentMonth, currency) : " "}
         </dd>
         <dd
@@ -85,7 +85,7 @@ export function TodaySnapshot({
         <dt className="truncate font-sans text-xs text-muted">
           {t("snapshotStreak")}
         </dt>
-        <dd className="mt-1 flex items-center gap-1 truncate font-mono text-[0.95rem] font-medium text-foreground sm:text-lg">
+        <dd className="display-number mt-1 flex items-center gap-1 truncate font-mono text-[0.95rem] font-medium text-foreground sm:text-lg">
           <Flame
             className={`h-4 w-4 shrink-0 ${snap && snap.currentStreak > 0 ? "text-warning" : "text-muted"}`}
             aria-hidden="true"

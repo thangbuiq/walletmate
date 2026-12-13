@@ -95,6 +95,11 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     currencyStore.hydrate();
   }, []);
 
+  // Screen readers and :lang() styles need the real language.
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
   const t = useCallback(
     (key: TranslationKey): string => translations[language][key] || key,
     [language],

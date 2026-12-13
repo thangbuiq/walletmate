@@ -163,9 +163,27 @@
   --color-glow-subtle: var(--glow-subtle);
 
   /* Typography */
-  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Playfair Display", ui-serif, Georgia, serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Code", monospace;
+  --font-sans: var(
+    --app-font-sans,
+    "DM Sans",
+    ui-sans-serif,
+    system-ui,
+    sans-serif
+  );
+  --font-serif: var(
+    --app-font-serif,
+    "Playfair Display",
+    ui-serif,
+    Georgia,
+    serif
+  );
+  --font-mono: var(
+    --app-font-mono,
+    "IBM Plex Mono",
+    ui-monospace,
+    "Cascadia Code",
+    monospace
+  );
 }
 
 /* Base styles */
@@ -643,4 +661,23 @@ html.lenis body {
 
 .scroll-dot {
   animation: scrollPulse 2s ease-in-out infinite;
+}
+
+/* ── Installed app: no pinch or double-tap zoom (the browser keeps both) ── */
+@media (display-mode: standalone) {
+  html,
+  body {
+    touch-action: pan-x pan-y;
+  }
+}
+
+/* iOS zooms into fields under 16px, and with pinch off the user would be stuck. */
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone) {
+    input,
+    select,
+    textarea {
+      font-size: 16px;
+    }
+  }
 }
