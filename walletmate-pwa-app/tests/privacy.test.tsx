@@ -66,7 +66,7 @@ describe("MaskedAmount", () => {
     expect(text).not.toMatch(/\d/);
     expect(html).not.toContain("15.000.000");
     expect(html).toContain("•••••");
-    expect(html).toContain('aria-label="Thu nhập đang ẩn"');
+    expect(html).toContain('aria-label="Income hidden"');
   });
 
   test("shows values that are not sensitive", () => {
