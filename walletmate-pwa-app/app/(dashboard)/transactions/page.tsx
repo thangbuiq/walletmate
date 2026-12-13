@@ -1,22 +1,21 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { AddTransactionSheet } from "@/components/forms/AddTransactionSheet";
-import { BatchTransactionImport } from "@/components/forms/BatchTransactionImport";
+import dynamic from "next/dynamic";
 import { DateRangePicker } from "@/components/shared/DateRangePicker";
-import { SmartInput } from "@/components/shared/SmartInput";
-import { IncomePrivacyToggle } from "@/components/shared/IncomePrivacyToggle";
+import { EntryPanel } from "@/components/shared/EntryPanel";
+import { ExportExcelButton } from "@/components/shared/ExportExcelButton";
+import { RevealButton } from "@/components/shared/RevealButton";
 import { TransactionCard } from "@/components/shared/TransactionCard";
 import { TransactionsTable } from "@/components/shared/TransactionsTable";
 import {
-  useCreateTransaction,
   useTransactions,
   useDeleteTransaction,
-  useUpdateTransaction,
 } from "@/hooks/use-transactions";
 import { useCurrency, useI18n } from "@/lib/i18n";
+import { categoryLabel } from "@/lib/categories";
+import { createStoredChoice } from "@/lib/stored-choice";
 import {
-  ChevronDown,
   FileSpreadsheet,
   LayoutGrid,
   Search,
@@ -35,6 +34,24 @@ import { Toggle } from "@/components/ui/toggle";
 import { type DateRange } from "react-day-picker";
 import type { Transaction } from "@/types";
 
+// Only loaded when the user opens file import.
+const BatchTransactionImport = dynamic(
+  () =>
+    import("@/components/forms/BatchTransactionImport").then(
+      (m) => m.BatchTransactionImport,
+    ),
+  {
+    ssr: false,
+    loading: () => <div className="skeleton h-40 w-full" aria-hidden="true" />,
+  },
+);
+
+const useViewMode = createStoredChoice<"card" | "table">(
+  "walletmate-transactions-view",
+  ["card", "table"],
+  "table",
+);
+
 function parseTransactionDate(dateValue: string) {
   return new Date(`${dateValue}T00:00:00`);
 }
@@ -43,23 +60,16 @@ export default function TransactionsPage() {
   const { t, language } = useI18n();
   const { currency } = useCurrency();
   const { data = [], isLoading } = useTransactions();
-  const createTransaction = useCreateTransaction();
   const deleteTransaction = useDeleteTransaction();
-  const updateTransaction = useUpdateTransaction();
   const { confirm } = useConfirm();
-  const [viewMode, setViewMode] = useState<"card" | "table">(() =>
-    typeof window !== "undefined" &&
-    window.matchMedia("(min-width: 640px)").matches
-      ? "table"
-      : "card",
-  );
+  const [viewMode, setViewMode] = useViewMode();
+  const [showImport, setShowImport] = useState(false);
   const [query, setQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState<"all" | "income" | "expense">(
     "all",
   );
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [dateRange, setDateRange] = useState<DateRange | undefined>();
-  const [showIncomeAmounts, setShowIncomeAmounts] = useState(false);
 
   const categories = useMemo(
     () =>
@@ -112,22 +122,14 @@ export default function TransactionsPage() {
   }, [categoryFilter, data, dateRange, query, typeFilter]);
 
   const groupedTransactions = useMemo(() => {
-    return filteredTransactions.reduce<
-      Array<{ date: string; items: Transaction[] }>
-    >((groups, transaction) => {
-      const existing = groups.find(
-        (group) => group.date === transaction.transactionDate,
-      );
-      if (existing) {
-        existing.items.push(transaction);
-      } else {
-        groups.push({
-          date: transaction.transactionDate,
-          items: [transaction],
-        });
-      }
-      return groups;
-    }, []);
+    // List is already sorted by date, so a Map keeps the group order.
+    const groups = new Map<string, Transaction[]>();
+    for (const transaction of filteredTransactions) {
+      const items = groups.get(transaction.transactionDate);
+      if (items) items.push(transaction);
+      else groups.set(transaction.transactionDate, [transaction]);
+    }
+    return Array.from(groups, ([date, items]) => ({ date, items }));
   }, [filteredTransactions]);
 
   const formatDateGroup = (dateValue: string) => {
@@ -147,111 +149,53 @@ export default function TransactionsPage() {
     });
   };
 
-  const handleCancelRecurring = async (transaction: Transaction) => {
-    if (
-      !(await confirm({
-        title: "Cancel Recurring",
-        description: t("recurringCancel") as string,
-        confirmText: "Stop Recurring",
-      }))
-    )
-      return;
-
-    updateTransaction.mutate({
-      id: transaction.id,
-      payload: {
-        type: transaction.type,
-        amount: transaction.amount,
-        category: transaction.category,
-        description: transaction.description,
-        transactionDate: transaction.transactionDate,
-        recurring: false,
-        syncStatus: transaction.syncStatus,
-      },
-    });
-  };
-
   return (
     <div className="space-y-7 animate-in sm:space-y-10">
       {/* Page Heading */}
-      <div>
-        <span className="eyebrow mb-3 block">Transactions</span>
-        <h1 className="font-serif text-[2.1rem] font-normal leading-[1.05] text-foreground sm:text-[3.25rem]">
-          {t("transactions")}
-        </h1>
-      </div>
+      <h1 className="font-serif text-[2.1rem] font-normal leading-[1.05] text-foreground sm:text-[3.25rem]">
+        {t("transactions")}
+      </h1>
 
-      <div className="space-y-4 sm:space-y-6">
-        <div className="flex items-start gap-3 rounded-[4px] border border-primary/25 bg-primary/5 p-4 text-sm text-foreground">
-          <FileSpreadsheet className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-          <p className="font-sans leading-6">
-            Adding more than 2 transactions? Use{" "}
-            <a
-              href="#batch-import"
-              className="font-medium text-primary underline-offset-4 hover:underline"
+      <section className="space-y-4">
+        <EntryPanel
+          footer={
+            <button
+              type="button"
+              onClick={() => setShowImport((value) => !value)}
+              aria-expanded={showImport}
+              aria-controls="batch-import"
+              className="flex min-h-11 cursor-pointer items-center gap-2 rounded-[3px] px-2 font-mono text-[0.7rem] uppercase tracking-[0.08em] text-muted transition-colors hover:text-primary"
             >
-              Batch Import
-            </a>{" "}
-            below to upload CSV, Excel, PDF, or image files and review
-            everything at once.
-          </p>
-        </div>
-        <SmartInput />
-        <details className="group">
-          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-[4px] border border-border bg-card px-4 font-mono text-[0.7rem] uppercase tracking-[0.1em] text-muted transition-colors hover:text-foreground sm:px-6">
-            {t("manualInput")}
-            <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" />
-          </summary>
-          <div className="mt-3">
-            <AddTransactionSheet
-              onSubmit={async (data) => {
-                await createTransaction.mutateAsync(data);
-              }}
-            />
-          </div>
-        </details>
-        <BatchTransactionImport />
-      </div>
+              <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />
+              {showImport ? t("hideImport") : t("importFile")}
+            </button>
+          }
+        />
+        {showImport && <BatchTransactionImport />}
+      </section>
 
       {isLoading ? (
-        <p className="text-base text-muted">{t("loading")}</p>
+        <div className="space-y-3" aria-busy="true">
+          <span className="sr-only">{t("loading")}</span>
+          {[0, 1, 2, 3].map((key) => (
+            <div
+              key={key}
+              className="skeleton h-16 w-full"
+              aria-hidden="true"
+            />
+          ))}
+        </div>
       ) : data.length === 0 ? (
         <p className="text-base text-muted">{t("noTransactions")}</p>
       ) : (
         <section className="space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <span className="eyebrow block">History</span>
-            <div className="flex items-center gap-2">
-              <IncomePrivacyToggle
-                isVisible={showIncomeAmounts}
-                onToggle={() => setShowIncomeAmounts((value) => !value)}
-                className="min-h-11"
-              />
-              <div className="hidden grid-cols-2 gap-2 rounded-[3px] border border-border bg-card p-1 sm:grid">
-                <Toggle
-                  type="button"
-                  pressed={viewMode === "card"}
-                  onPressedChange={() => setViewMode("card")}
-                  size="sm"
-                  className="min-h-11"
-                  aria-label="Card mode"
-                >
-                  <LayoutGrid className="h-4 w-4" />
-                  {t("cardsView")}
-                </Toggle>
-                <Toggle
-                  type="button"
-                  pressed={viewMode === "table"}
-                  onPressedChange={() => setViewMode("table")}
-                  size="sm"
-                  className="min-h-11"
-                  aria-label="Table mode"
-                >
-                  <Table2 className="h-4 w-4" />
-                  {t("tableView")}
-                </Toggle>
-              </div>
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="eyebrow block">{t("history")}</h2>
+              {/* Show/hide income sits with the list it controls */}
+              <RevealButton />
             </div>
+            <ExportExcelButton transactions={filteredTransactions} />
           </div>
 
           <div className="grid gap-3 rounded-[4px] border border-border bg-card p-3 sm:grid-cols-2 lg:grid-cols-5">
@@ -261,6 +205,8 @@ export default function TransactionsPage() {
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder={t("searchTransactions")}
+                aria-label={t("searchTransactions")}
+                type="search"
                 className="min-h-12 w-full rounded-[3px] border border-border bg-background px-9 font-sans text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none sm:min-h-11"
               />
             </label>
@@ -287,7 +233,7 @@ export default function TransactionsPage() {
                 <SelectItem value="all">{t("allCategories")}</SelectItem>
                 {categories.map((category) => (
                   <SelectItem key={category} value={category}>
-                    {category}
+                    {categoryLabel(category, t)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -299,28 +245,26 @@ export default function TransactionsPage() {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-2 rounded-[3px] border border-border bg-card p-1 sm:hidden">
-            <Toggle
-              type="button"
-              pressed={viewMode === "card"}
-              onPressedChange={() => setViewMode("card")}
-              size="sm"
-              className="min-h-12"
-              aria-label="Card mode"
-            >
-              <LayoutGrid className="h-4 w-4" />
-              {t("cardsView")}
-            </Toggle>
+          <div className="grid grid-cols-2 gap-2 rounded-[3px] border border-border bg-card p-1 sm:inline-grid">
             <Toggle
               type="button"
               pressed={viewMode === "table"}
               onPressedChange={() => setViewMode("table")}
               size="sm"
-              className="min-h-12"
-              aria-label="Table mode"
+              className="min-h-12 sm:min-h-11"
             >
               <Table2 className="h-4 w-4" />
               {t("tableView")}
+            </Toggle>
+            <Toggle
+              type="button"
+              pressed={viewMode === "card"}
+              onPressedChange={() => setViewMode("card")}
+              size="sm"
+              className="min-h-12 sm:min-h-11"
+            >
+              <LayoutGrid className="h-4 w-4" />
+              {t("cardsView")}
             </Toggle>
           </div>
 
@@ -336,7 +280,6 @@ export default function TransactionsPage() {
               <TransactionsTable
                 transactions={filteredTransactions}
                 currency={currency}
-                hideIncomeAmounts={!showIncomeAmounts}
               />
             </div>
           ) : (
@@ -352,16 +295,14 @@ export default function TransactionsPage() {
                         <TransactionCard
                           transaction={transaction}
                           currency={currency}
-                          onCancelRecurring={handleCancelRecurring}
-                          hideIncomeAmount={!showIncomeAmounts}
                         />
                         <div className="flex justify-end">
                           <button
                             onClick={async () => {
                               if (
                                 await confirm({
-                                  title: "Delete Transaction",
-                                  description: t("deleteConfirm") as string,
+                                  title: t("deleteTitle"),
+                                  description: t("deleteConfirm"),
                                 })
                               ) {
                                 deleteTransaction.mutate(transaction.id);

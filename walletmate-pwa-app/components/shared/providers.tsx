@@ -7,15 +7,22 @@ import { useState } from "react";
 import { I18nProvider } from "@/lib/i18n";
 import { ConfirmDialogProvider } from "@/components/ui/confirm-dialog";
 import { Toaster } from "@/components/ui/sonner";
+import { useOfflineSync } from "@/hooks/use-transactions";
+
+function OfflineSync() {
+  useOfflineSync();
+  return null;
+}
 
 function createQueryClient() {
   return new QueryClient({
     defaultOptions: {
       queries: {
-        staleTime: 0,
-        refetchOnMount: "always",
-        refetchOnWindowFocus: "always",
-        refetchOnReconnect: "always",
+        // Mutations update the cache directly, so a short fresh window avoids
+        // re-downloading the full list on every focus and page change.
+        staleTime: 30_000,
+        refetchOnWindowFocus: true,
+        refetchOnReconnect: true,
         retry: 1,
       },
     },
@@ -30,6 +37,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <SessionProvider>
         <I18nProvider>
           <QueryClientProvider client={queryClient}>
+            <OfflineSync />
             <ConfirmDialogProvider>
               {children}
               <Toaster />

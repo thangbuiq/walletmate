@@ -1,4 +1,4 @@
-import type { RecurringFrequency, Transaction } from "@/types";
+import type { Transaction } from "@/types";
 
 export type CashFlowPoint = {
   month: string;
@@ -28,13 +28,6 @@ type CashFlowTrendOptions = {
 type SpendingPaceOptions = {
   month?: number;
   year?: number;
-};
-
-const MONTHLY_MULTIPLIER: Record<RecurringFrequency, number> = {
-  daily: 30,
-  weekly: 52 / 12,
-  monthly: 1,
-  yearly: 1 / 12,
 };
 
 function sameMonth(date: Date, year: number, month: number) {
@@ -174,33 +167,4 @@ export function buildSpendingPace(
       previous: day <= daysInPreviousMonth ? previousTotal : null,
     };
   });
-}
-
-export function getMonthlyRecurringExpense(transactions: Transaction[]) {
-  const uniqueRecurring = new Map<string, Transaction>();
-
-  transactions
-    .filter(
-      (transaction) =>
-        transaction.type === "expense" &&
-        transaction.recurring &&
-        transaction.recurringFreq,
-    )
-    .forEach((transaction) => {
-      const key = `${transaction.category}-${transaction.description ?? ""}-${transaction.amount}-${transaction.recurringFreq}`;
-      const existing = uniqueRecurring.get(key);
-      if (
-        !existing ||
-        new Date(transaction.transactionDate) >
-          new Date(existing.transactionDate)
-      ) {
-        uniqueRecurring.set(key, transaction);
-      }
-    });
-
-  return Array.from(uniqueRecurring.values()).reduce((sum, transaction) => {
-    const freq = transaction.recurringFreq;
-    if (!freq) return sum;
-    return sum + transaction.amount * MONTHLY_MULTIPLIER[freq];
-  }, 0);
 }

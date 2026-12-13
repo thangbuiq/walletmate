@@ -163,7 +163,7 @@ export function CategoryBreakdown({
           {chartData.map((item) => (
             <div
               key={item.id}
-              className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 rounded-[3px] border border-border/70 bg-background/40 px-2.5 py-1"
+              className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 rounded-[3px] border border-border bg-background/40 px-2.5 py-1"
             >
               <span
                 className="h-2.5 w-2.5 rounded-full"

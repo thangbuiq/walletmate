@@ -24,7 +24,7 @@ You are a financial transaction parser. Parse the following text into a structur
 <context>
 Today's date: {today}
 Input language: {lang_hint}
-Valid categories: {categories_list}
+Valid categories: {categories_list} (income only: Lương, Thưởng, Kinh doanh, Đầu tư, Quà tặng, Khác; expense never uses those income ones)
 </context>
 
 <text_to_parse>

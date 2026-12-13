@@ -15,7 +15,7 @@ import { toast } from "sonner";
 import { DataTable } from "@/components/ui/data-table";
 import { Toggle } from "@/components/ui/toggle";
 import { parseBatchFile } from "@/lib/api";
-import { useI18n } from "@/lib/i18n";
+import { useCurrency, useI18n } from "@/lib/i18n";
 import { formatCurrency } from "@/lib/utils";
 import type { ParsedExpense } from "@/lib/validations/parse";
 
@@ -31,6 +31,7 @@ type BatchRow = ParsedExpense & {
 
 export function BatchTransactionImport() {
   const { language } = useI18n();
+  const { currency } = useCurrency();
   const queryClient = useQueryClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [fileName, setFileName] = useState<string | null>(null);
@@ -106,8 +107,6 @@ export function BatchTransactionImport() {
         setRows(
           parsedRows.map((row, index) => ({
             ...row,
-            recurring: false,
-            recurringFreq: undefined,
             id: `${file.name}-${index}-${row.transactionDate}-${row.amount}`,
             approved: true,
           })),
@@ -229,12 +228,10 @@ export function BatchTransactionImport() {
           body: JSON.stringify({
             type: row.type,
             amount: row.amount,
+            currency,
             category: row.category,
             description: row.description,
             transactionDate: row.transactionDate,
-            recurring: row.recurring,
-            recurringFreq: row.recurringFreq,
-            recurringEndDate: row.recurringEndDate,
             syncStatus: "synced",
           }),
         });

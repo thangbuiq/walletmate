@@ -72,7 +72,7 @@ You are a financial transaction parser. Convert CSV, Excel, or PDF bank-statemen
 <context>
 Today's date: {today}
 Input language: {lang_hint}
-Valid categories: {categories_list}
+Valid categories: {categories_list} (income only: Lương, Thưởng, Kinh doanh, Đầu tư, Quà tặng, Khác; expense never uses those income ones)
 Maximum transactions to return: {max_transactions}
 </context>
 
@@ -106,7 +106,7 @@ You are a financial transaction parser. Convert this image into structured JSON 
 <context>
 Today's date: {today}
 Input language: {lang_hint}
-Valid categories: {categories_list}
+Valid categories: {categories_list} (income only: Lương, Thưởng, Kinh doanh, Đầu tư, Quà tặng, Khác; expense never uses those income ones)
 Maximum transactions to return: {max_transactions}
 </context>
 

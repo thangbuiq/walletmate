@@ -57,7 +57,7 @@ function LandingContent() {
             </span>
             <h1 className="blur-reveal stagger-2 mt-8 font-serif text-[clamp(2.5rem,5vw,4rem)] font-normal leading-[1.08] tracking-[-0.02em] text-foreground">
               Smarter budgeting with{" "}
-              <span className="serif-accent">AI insights</span> and{" "}
+              <span className="serif-accent">AI input</span> and{" "}
               <span className="serif-accent">effortless</span> expense tracking.
             </h1>
             <p className="blur-reveal stagger-3 mt-8 font-sans text-lg leading-relaxed text-text-dim max-w-[580px]">
@@ -130,11 +130,11 @@ function LandingContent() {
                 <div className="border-t border-border pt-6">
                   <h3 className="flex items-center gap-2 font-mono text-[0.75rem] uppercase tracking-[0.12em] text-foreground">
                     <Lightbulb className="h-4 w-4 text-primary" />
-                    Smart Insights
+                    Daily Saving Tips
                   </h3>
                   <p className="mt-2 font-sans text-base leading-relaxed text-text-dim max-w-[480px]">
-                    Practical recommendations based on your real spending
-                    patterns - not generic financial advice.
+                    Simple tips from your own spending, worked out right on your
+                    device.
                   </p>
                 </div>
               </AnimatedContainer>

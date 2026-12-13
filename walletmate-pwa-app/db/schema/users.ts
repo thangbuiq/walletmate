@@ -8,6 +8,8 @@ export const users = pgTable("users", {
   passwordHash: text("password_hash"),
   image: text("image"),
   currency: text("currency").default("USD"),
+  // Set when the user picks a currency; null means "ask on first open".
+  currencySetAt: timestamp("currency_set_at", { withTimezone: true }),
   timezone: text("timezone").default("UTC"),
   createdAt: timestamp("created_at", { withTimezone: true })
     .defaultNow()

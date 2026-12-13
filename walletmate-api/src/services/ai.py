@@ -13,4 +13,7 @@ llm = ChatOpenAI(
     model=OPENAI_MODEL,
     api_key=SecretStr(OPENAI_API_KEY or "not-configured"),
     base_url=OPENAI_BASE_URL,
+    # Fail fast instead of hanging until the serverless function times out.
+    timeout=20,
+    max_retries=1,
 )

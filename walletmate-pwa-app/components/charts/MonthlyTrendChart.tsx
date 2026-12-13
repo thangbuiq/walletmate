@@ -12,7 +12,9 @@ import {
   YAxis,
 } from "recharts";
 import { useI18n } from "@/lib/i18n";
+import { useIncomeVisibility } from "@/components/shared/IncomeVisibility";
 import { formatCurrency } from "@/lib/utils";
+import { formatMaskedCurrency } from "@/lib/privacy";
 import type { CashFlowPoint } from "@/lib/analytics";
 
 export function MonthlyTrendChart({
@@ -25,6 +27,9 @@ export function MonthlyTrendChart({
   subtitle?: string;
 }) {
   const { t } = useI18n();
+  // Bars stay visible while income is hidden; only the exact income and net
+  // figures in the tooltip are masked.
+  const { revealed: showIncome } = useIncomeVisibility();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -72,7 +77,9 @@ export function MonthlyTrendChart({
               />
               <Tooltip
                 formatter={(value, name) => [
-                  formatCurrency(Number(value), currency),
+                  !showIncome && name !== "expenses"
+                    ? formatMaskedCurrency(currency)
+                    : formatCurrency(Number(value), currency),
                   name === "income"
                     ? t("income")
                     : name === "expenses"

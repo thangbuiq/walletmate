@@ -14,8 +14,13 @@ ALLOWED_CATEGORIES = [
     "Hóa đơn",
     "Sức khỏe",
     "Học tập",
-    "Lương",
     "Khác",
+    # Income
+    "Lương",
+    "Thưởng",
+    "Kinh doanh",
+    "Đầu tư",
+    "Quà tặng",
 ]
 
 # OpenAI-compatible model configuration (text + vision parsing)

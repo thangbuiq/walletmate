@@ -35,7 +35,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         return {
           id: DEMO_USER_ID,
           email: DEMO_EMAIL,
-          name: "Demo User",
+          name: "Hermes",
           image: `https://www.gravatar.com/avatar/${md5(DEMO_EMAIL.trim().toLowerCase())}?d=identicon`,
         };
       },

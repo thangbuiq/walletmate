@@ -2,9 +2,21 @@
 
 from __future__ import annotations
 
+import unicodedata
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
+
+from .config import ALLOWED_CATEGORIES
+
+FALLBACK_CATEGORY = "Khác"
+_CATEGORY_LOOKUP = {unicodedata.normalize("NFC", c).casefold(): c for c in ALLOWED_CATEGORIES}
+
+
+def normalize_category(value: str) -> str:
+    """Map an LLM category onto an allowed one; unknown values become "Khác"."""
+    key = unicodedata.normalize("NFC", value).strip().casefold()
+    return _CATEGORY_LOOKUP.get(key, FALLBACK_CATEGORY)
 
 
 class ParseTextRequest(BaseModel):
@@ -23,6 +35,11 @@ class ParseResponse(BaseModel):
     description: str
     transactionDate: str  # noqa: N815
 
+    @field_validator("category")
+    @classmethod
+    def _known_category(cls, value: str) -> str:
+        return normalize_category(value)
+
 
 # Alias for backward-compatibility with text-specific naming
 ParseTextResponse = ParseResponse
@@ -32,38 +49,3 @@ class ParseBatchResponse(BaseModel):
     """Structured transactions returned by the batch file parser."""
 
     transactions: list[ParseResponse] = Field(default_factory=list, max_length=100)
-
-
-class HistoricalTransaction(BaseModel):
-    """A lightweight transaction record used for recurring suggestion context."""
-
-    type: Literal["expense", "income"]
-    amount: float = Field(..., gt=0)
-    category: str
-    description: str
-    transactionDate: str  # noqa: N815
-
-
-class AnalyzeRequest(BaseModel):
-    """Incoming payload for the AI insights endpoint."""
-
-    transactions: list[HistoricalTransaction] = Field(default_factory=list)
-    language: Literal["vi", "en"] = "vi"
-    period_days: int = Field(default=30, ge=7, le=365)
-
-
-class AnalyzeInsight(BaseModel):
-    """A single proactive insight returned by the AI."""
-
-    type: Literal["trend", "anomaly", "savings", "recurring", "budget"]
-    title: str
-    description: str
-    severity: Literal["info", "warning", "success"] = "info"
-    category: str | None = None
-    amount_impact: float | None = None  # noqa: N815
-
-
-class AnalyzeResponse(BaseModel):
-    """Collection of proactive insights for the dashboard."""
-
-    insights: list[AnalyzeInsight] = Field(default_factory=list)

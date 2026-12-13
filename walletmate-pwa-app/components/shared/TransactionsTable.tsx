@@ -4,8 +4,11 @@ import { useMemo } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 import { ArrowUpDown } from "lucide-react";
 import { DataTable } from "@/components/ui/data-table";
+import { categoryLabel } from "@/lib/categories";
+import { useI18n } from "@/lib/i18n";
 import { formatCurrency } from "@/lib/utils";
 import { formatMaskedCurrency } from "@/lib/privacy";
+import { MaskedAmount } from "@/components/shared/MaskedAmount";
 import type { Transaction } from "@/types";
 
 function SortHeader({
@@ -33,17 +36,18 @@ function SortHeader({
 export function TransactionsTable({
   transactions,
   currency = "VND",
-  hideIncomeAmounts = false,
 }: {
   transactions: Transaction[];
   currency?: string;
-  hideIncomeAmounts?: boolean;
 }) {
+  const { t } = useI18n();
   const columns = useMemo<ColumnDef<Transaction>[]>(
     () => [
       {
         accessorKey: "transactionDate",
-        header: ({ column }) => <SortHeader label="Date" column={column} />,
+        header: ({ column }) => (
+          <SortHeader label={t("date")} column={column} />
+        ),
         cell: ({ row }) => (
           <span className="whitespace-nowrap font-mono">
             {row.original.transactionDate}
@@ -52,7 +56,7 @@ export function TransactionsTable({
       },
       {
         accessorKey: "type",
-        header: "Type",
+        header: t("type"),
         cell: ({ row }) => (
           <span
             className={`font-mono text-[0.75rem] uppercase tracking-[0.08em] ${
@@ -61,57 +65,61 @@ export function TransactionsTable({
                 : "text-destructive"
             }`}
           >
-            {row.original.type}
+            {t(row.original.type)}
           </span>
         ),
       },
       {
         accessorKey: "amount",
-        header: ({ column }) => <SortHeader label="Amount" column={column} />,
+        header: ({ column }) => (
+          <SortHeader label={t("amount")} column={column} />
+        ),
         cell: ({ row }) => (
           <span className="whitespace-nowrap font-mono">
-            {row.original.type === "income" && hideIncomeAmounts
-              ? formatMaskedCurrency(currency)
-              : formatCurrency(row.original.amount, currency)}
+            <MaskedAmount
+              // In the unit it was entered in (saved with the record).
+              value={formatCurrency(
+                row.original.originalAmount ?? row.original.amount,
+                row.original.currency ?? currency,
+              )}
+              mask={formatMaskedCurrency(row.original.currency ?? currency)}
+              sensitive={row.original.type === "income"}
+            />
           </span>
         ),
       },
       {
         accessorKey: "category",
-        header: "Category",
+        header: t("category"),
         cell: ({ row }) => (
-          <span className="whitespace-nowrap">{row.original.category}</span>
+          <span className="whitespace-nowrap">
+            {categoryLabel(row.original.category, t)}
+            {row.original.syncStatus === "pending" && (
+              <span className="ml-2 font-mono text-[0.6rem] uppercase text-primary">
+                {t("pendingSync")}
+              </span>
+            )}
+          </span>
         ),
       },
       {
         accessorKey: "description",
-        header: "Description",
+        header: t("description"),
         cell: ({ row }) => (
           <span className="block min-w-48">
-            {row.original.description || "No description"}
-          </span>
-        ),
-      },
-      {
-        accessorKey: "recurring",
-        header: "Recurring",
-        cell: ({ row }) => (
-          <span className="font-mono text-[0.75rem] uppercase tracking-[0.08em] text-muted">
-            {row.original.recurring
-              ? (row.original.recurringFreq ?? "Yes")
-              : "No"}
+            {row.original.description || t("noDescription")}
           </span>
         ),
       },
     ],
-    [currency, hideIncomeAmounts],
+    [currency, t],
   );
 
   return (
     <DataTable
       columns={columns}
       data={transactions}
-      emptyLabel="No transactions found."
+      emptyLabel={t("noMatchingTransactions")}
       className="[&_table]:min-w-[780px]"
     />
   );

@@ -10,7 +10,6 @@ from fastapi.responses import JSONResponse
 
 from .config import APP_TITLE, CORS_ORIGINS
 from .routes import (
-    analyze_router,
     health_router,
     parse_batch_router,
     parse_image_router,
@@ -21,7 +20,6 @@ load_dotenv()
 
 app = FastAPI(
     title=APP_TITLE,
-    host="0.0.0.0",
     docs_url="/swagger",
     redoc_url=None,
 )
@@ -38,7 +36,6 @@ app.include_router(health_router)
 app.include_router(parse_text_router)
 app.include_router(parse_image_router)
 app.include_router(parse_batch_router)
-app.include_router(analyze_router)
 
 
 @app.exception_handler(RequestValidationError)

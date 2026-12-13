@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Playfair_Display, DM_Sans, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/shared/providers";
+import { PALETTE_BOOT_SCRIPT, PALETTE_CSS } from "@/lib/palette";
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -43,6 +44,11 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  // Matches the app background so the iOS status bar area blends in.
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#080f10" },
+    { media: "(prefers-color-scheme: light)", color: "#f7f8fc" },
+  ],
 };
 
 export default function RootLayout({
@@ -50,6 +56,11 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: PALETTE_BOOT_SCRIPT }} />
+        {/* Theme palettes, generated from lib/palette.ts */}
+        <style dangerouslySetInnerHTML={{ __html: PALETTE_CSS }} />
+      </head>
       <body
         className={`${playfair.variable} ${dmSans.variable} ${ibmPlexMono.variable} min-h-screen bg-background text-foreground antialiased font-sans`}
       >
