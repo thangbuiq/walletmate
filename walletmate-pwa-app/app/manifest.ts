@@ -5,8 +5,11 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "walletmate",
     short_name: "walletmate",
     description: "Your AI-powered personal finance companion",
+    id: "/dashboard",
     start_url: "/dashboard",
+    scope: "/",
     display: "standalone",
+    orientation: "portrait",
     background_color: "#080f10",
     theme_color: "#4fffb0",
     icons: [

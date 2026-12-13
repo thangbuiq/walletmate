@@ -1,0 +1,40 @@
+name: DESIGN.md
+
+on:
+  pull_request:
+    paths:
+      - DESIGN.md
+      - .github/workflows/design-md.yml
+  push:
+    branches:
+      - main
+    paths:
+      - DESIGN.md
+      - .github/workflows/design-md.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint DESIGN.md
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.3.12"
+
+      # Fails on errors (CLI exit code) and on warnings such as broken token
+      # references or WCAG contrast below AA.
+      - name: Lint
+        run: |
+          set -o pipefail
+          bunx @google/design.md@0.5.0 lint DESIGN.md | tee design-lint.json
+          jq -e '.summary.errors == 0 and .summary.warnings == 0' design-lint.json > /dev/null \
+            || { echo "::error file=DESIGN.md::DESIGN.md has lint warnings, see output above"; exit 1; }

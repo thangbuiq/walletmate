@@ -1,5 +1,4 @@
 import type { ParsedExpense } from "@/lib/validations/parse";
-import type { AnalyzeRequest, AnalyzeResponse } from "@/types";
 
 const API_URL =
   typeof window === "undefined"
@@ -40,12 +39,6 @@ export async function parseText(
 export async function parseImage(file: File): Promise<ParsedExpense> {
   const formData = new FormData();
   formData.append("image", file);
-
-  console.log("[parseImage] Sending image:", {
-    name: file.name,
-    type: file.type,
-    size: file.size,
-  });
 
   let res: Response;
   try {
@@ -111,24 +104,4 @@ export async function parseBatchFile(
 
   const data = (await res.json()) as { transactions: ParsedExpense[] };
   return data.transactions;
-}
-
-/**
- * Ask the Python backend to generate proactive insights from transaction history.
- */
-export async function analyzeTransactions(
-  request: AnalyzeRequest,
-): Promise<AnalyzeResponse> {
-  const res = await fetch(`${API_URL}/api/analyze`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(request),
-  });
-
-  if (!res.ok) {
-    const error = await res.json();
-    throw new Error(error.error || "Failed to analyze transactions");
-  }
-
-  return res.json() as Promise<AnalyzeResponse>;
 }

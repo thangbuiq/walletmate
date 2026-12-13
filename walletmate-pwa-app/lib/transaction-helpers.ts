@@ -1,76 +1,8 @@
-import type {
-  HistoricalTransaction,
-  RecurringFrequency,
-  SpendingStreak,
-  Transaction,
-} from "@/types";
-
-export function normalizeDescription(description: string | undefined): string {
-  return (description ?? "")
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}\s]/gu, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-export function matchesRecurringPattern(
-  transactions: Transaction[],
-  description: string | undefined,
-  amount: number,
-): boolean {
-  const normalized = normalizeDescription(description);
-  if (!normalized) return false;
-
-  const matches = transactions.filter(
-    (t) =>
-      t.type === "expense" &&
-      Math.abs(t.amount - amount) < 0.01 &&
-      normalizeDescription(t.description) === normalized,
-  );
-
-  return matches.length >= 3;
-}
-
-export function buildRecurringHistory(
-  transactions: Transaction[],
-): HistoricalTransaction[] {
-  return transactions.map((t) => ({
-    type: t.type,
-    amount: t.amount,
-    category: t.category,
-    description: t.description ?? "",
-    transactionDate: t.transactionDate,
-  }));
-}
+import type { SpendingStreak, Transaction } from "@/types";
 
 function parseLocalDate(dateString: string): Date {
   const [year, month, day] = dateString.split("-").map(Number);
   return new Date(year, (month ?? 1) - 1, day ?? 1);
-}
-
-const FREQUENCY_MULTIPLIER: Record<RecurringFrequency, number> = {
-  daily: 30,
-  weekly: 4.33,
-  monthly: 1,
-  yearly: 1 / 12,
-};
-
-export function isActiveRecurring(transaction: Transaction): boolean {
-  if (!transaction.recurring || !transaction.recurringFreq) return false;
-  if (transaction.type !== "expense") return false;
-  if (!transaction.recurringEndDate) return true;
-
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const end = parseLocalDate(transaction.recurringEndDate);
-  return end.getTime() >= today.getTime();
-}
-
-export function getMonthlyRecurringTotal(transactions: Transaction[]): number {
-  return transactions.reduce((sum, t) => {
-    if (!isActiveRecurring(t) || !t.recurringFreq) return sum;
-    return sum + t.amount * FREQUENCY_MULTIPLIER[t.recurringFreq];
-  }, 0);
 }
 
 export function computeSpendingStreak(

@@ -28,7 +28,7 @@ You are a receipt/bill analyzer. Analyze this receipt/bill image and extract the
 
 <context>
 Today's date: {today}
-Valid categories: {categories_list}
+Valid categories: {categories_list} (income only: Lương, Thưởng, Kinh doanh, Đầu tư, Quà tặng, Khác; expense never uses those income ones)
 </context>
 
 <rules>

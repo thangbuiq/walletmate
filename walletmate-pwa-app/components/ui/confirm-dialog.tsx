@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useState, useCallback } from "react";
 import { AlertTriangle } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
 
 type ConfirmOptions = {
   title?: string;
@@ -21,6 +22,7 @@ export function ConfirmDialogProvider({
 }: {
   children: React.ReactNode;
 }) {
+  const { t } = useI18n();
   const [isOpen, setIsOpen] = useState(false);
   const [options, setOptions] = useState<ConfirmOptions | null>(null);
   const [resolver, setResolver] = useState<(value: boolean) => void>();
@@ -58,7 +60,7 @@ export function ConfirmDialogProvider({
                 <AlertTriangle className="h-5 w-5 shrink-0 text-destructive mt-0.5" />
                 <div className="flex-1 space-y-2">
                   <h2 className="font-serif text-lg font-medium tracking-tight text-foreground">
-                    {options.title || "Confirm Action"}
+                    {options.title || t("confirm")}
                   </h2>
                   <p className="font-sans text-sm text-muted">
                     {options.description}
@@ -71,14 +73,14 @@ export function ConfirmDialogProvider({
                   onClick={handleCancel}
                   className="inline-flex h-10 items-center justify-center rounded-[3px] border border-border bg-transparent px-4 font-mono text-[0.8rem] uppercase tracking-[0.08em] text-foreground transition-colors hover:bg-muted-background cursor-pointer"
                 >
-                  {options.cancelText || "Cancel"}
+                  {options.cancelText || t("cancel")}
                 </button>
                 <button
                   type="button"
                   onClick={handleConfirm}
                   className="inline-flex h-10 items-center justify-center rounded-[3px] bg-destructive px-4 font-mono text-[0.8rem] uppercase tracking-[0.08em] text-primary-foreground transition-colors hover:opacity-90 cursor-pointer"
                 >
-                  {options.confirmText || "Confirm"}
+                  {options.confirmText || t("confirm")}
                 </button>
               </div>
             </div>

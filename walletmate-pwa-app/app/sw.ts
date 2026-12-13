@@ -36,9 +36,3 @@ const serwist = new Serwist({
 });
 
 serwist.addEventListeners();
-
-self.addEventListener("sync", (event) => {
-  if (event.tag === "sync-transactions") {
-    event.waitUntil(Promise.resolve());
-  }
-});

@@ -12,6 +12,31 @@ export function formatCurrency(value: number, currency = "VND") {
   );
 }
 
+const VND_UNITS = [
+  { size: 1e9, suffix: " Tỷ" },
+  { size: 1e6, suffix: " Tr" },
+  { size: 1e3, suffix: "K" },
+] as const;
+
+/** Short money for tight spaces: "913,8K ₫", "9,1 Tr ₫" or "$1.2K". */
+export function formatCompactCurrency(value: number, currency = "VND") {
+  if (currency !== "VND") {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency,
+      notation: "compact",
+      maximumFractionDigits: 1,
+    }).format(value);
+  }
+  // Vietnamese compact uses "N" for thousands; people write "K".
+  const abs = Math.abs(value);
+  const unit = VND_UNITS.find((item) => abs >= item.size);
+  const number = new Intl.NumberFormat("vi-VN", {
+    maximumFractionDigits: 1,
+  }).format(unit ? value / unit.size : value);
+  return `${number}${unit?.suffix ?? ""} ₫`;
+}
+
 export function formatNumberInput(
   value: number,
   language: "vi" | "en",

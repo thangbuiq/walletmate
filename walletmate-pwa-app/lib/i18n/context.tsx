@@ -2,7 +2,9 @@
 
 import {
   createContext,
+  useCallback,
   useEffect,
+  useMemo,
   useContext,
   useSyncExternalStore,
   ReactNode,
@@ -12,8 +14,9 @@ import {
   type Language,
   type TranslationKey,
 } from "./translations";
+import type { CurrencyCode } from "@/types";
 
-export type Currency = "VND" | "USD";
+export type Currency = CurrencyCode;
 
 interface I18nContextType {
   language: Language;
@@ -92,20 +95,24 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     currencyStore.hydrate();
   }, []);
 
-  const setLanguage = (lang: Language) => languageStore.set(lang);
-  const setCurrency = (curr: Currency) => currencyStore.set(curr);
-
-  const t = (key: TranslationKey): string => {
-    return translations[language][key] || key;
-  };
-
-  return (
-    <I18nContext.Provider
-      value={{ language, setLanguage, currency, setCurrency, t }}
-    >
-      {children}
-    </I18nContext.Provider>
+  const t = useCallback(
+    (key: TranslationKey): string => translations[language][key] || key,
+    [language],
   );
+
+  // Stable value: consumers re-render only when language or currency changes.
+  const value = useMemo(
+    () => ({
+      language,
+      setLanguage: languageStore.set,
+      currency,
+      setCurrency: currencyStore.set,
+      t,
+    }),
+    [language, currency, t],
+  );
+
+  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
 
 export function useI18n() {

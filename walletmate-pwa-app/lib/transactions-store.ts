@@ -1,16 +1,11 @@
 import { db } from "@/db";
 import { transactions } from "@/db/schema";
+import { getUsdVndRate } from "@/lib/fx";
 import { mockStore } from "@/lib/mock-db";
-import { computeSpendingStreak } from "@/lib/transaction-helpers";
+import { isCurrency } from "@/lib/money";
 import type { TransactionInput } from "@/lib/validations/transactions";
-import type {
-  RecurringFrequency,
-  SpendingStreak,
-  SyncStatus,
-  Transaction,
-  TransactionType,
-} from "@/types";
-import { desc, eq } from "drizzle-orm";
+import type { SyncStatus, Transaction, TransactionType } from "@/types";
+import { and, desc, eq } from "drizzle-orm";
 
 export const DEMO_USER_ID = "demo-user";
 
@@ -30,12 +25,11 @@ function mapDbTransaction(row: typeof transactions.$inferSelect): Transaction {
     userId: row.userId,
     type: row.type as TransactionType,
     amount: normalizeAmount(row.amount),
+    currency: isCurrency(row.currency) ? row.currency : "VND",
+    fxRate: row.fxRate == null ? null : normalizeAmount(row.fxRate),
     category: row.category,
     description: row.description ?? undefined,
     transactionDate: row.transactionDate,
-    recurring: row.recurring ?? false,
-    recurringFreq: (row.recurringFreq as RecurringFrequency) ?? undefined,
-    recurringEndDate: row.recurringEndDate ?? undefined,
     syncStatus: (row.syncStatus as SyncStatus) ?? "synced",
     createdAt: row.createdAt?.toISOString() ?? new Date().toISOString(),
     updatedAt: row.updatedAt?.toISOString() ?? new Date().toISOString(),
@@ -67,6 +61,9 @@ export async function createTransaction(
   input: TransactionInput,
 ): Promise<Transaction> {
   const now = new Date().toISOString();
+  const currency = input.currency ?? "VND";
+  // Rate on the transaction's own date, so totals stay true to that day.
+  const fxRate = await getUsdVndRate(input.transactionDate);
 
   if (isDemoUser(userId)) {
     const transaction: Transaction = {
@@ -74,12 +71,11 @@ export async function createTransaction(
       userId,
       type: input.type,
       amount: input.amount,
+      currency,
+      fxRate,
       category: input.category,
       description: input.description,
       transactionDate: input.transactionDate,
-      recurring: input.recurring ?? false,
-      recurringFreq: input.recurringFreq,
-      recurringEndDate: input.recurringEndDate,
       syncStatus: input.syncStatus ?? "synced",
       createdAt: now,
       updatedAt: now,
@@ -94,12 +90,11 @@ export async function createTransaction(
       userId,
       type: input.type,
       amount: String(input.amount),
+      currency,
+      fxRate: fxRate == null ? null : String(fxRate),
       category: input.category,
       description: input.description,
       transactionDate: input.transactionDate,
-      recurring: input.recurring,
-      recurringFreq: input.recurringFreq,
-      recurringEndDate: input.recurringEndDate,
       syncStatus: input.syncStatus,
     })
     .returning();
@@ -112,6 +107,12 @@ export async function updateTransaction(
   id: string,
   input: TransactionInput,
 ): Promise<Transaction | null> {
+  // The currency is fixed once saved: drop it from edits. The rate follows
+  // the date, so a new date gets that day's rate.
+  const { currency: _ignored, ...changes } = input;
+  void _ignored;
+  const fxRate = await getUsdVndRate(input.transactionDate);
+
   if (isDemoUser(userId)) {
     const index = mockStore.transactions.findIndex(
       (item) => item.id === id && item.userId === userId,
@@ -120,7 +121,8 @@ export async function updateTransaction(
 
     mockStore.transactions[index] = {
       ...mockStore.transactions[index],
-      ...input,
+      ...changes,
+      fxRate,
       updatedAt: new Date().toISOString(),
     };
     return mockStore.transactions[index];
@@ -129,27 +131,20 @@ export async function updateTransaction(
   const rows = await db
     .update(transactions)
     .set({
+      fxRate: fxRate == null ? null : String(fxRate),
       type: input.type,
       amount: String(input.amount),
       category: input.category,
       description: input.description,
       transactionDate: input.transactionDate,
-      recurring: input.recurring,
-      recurringFreq: input.recurringFreq,
-      recurringEndDate: input.recurringEndDate,
       syncStatus: input.syncStatus,
       updatedAt: new Date(),
     })
-    .where(eq(transactions.id, id))
+    .where(and(eq(transactions.id, id), eq(transactions.userId, userId)))
     .returning();
 
   if (rows.length === 0) return null;
-
-  // Verify ownership by checking the returned row's userId.
-  const row = rows[0];
-  if (row.userId !== userId) return null;
-
-  return mapDbTransaction(row);
+  return mapDbTransaction(rows[0]);
 }
 
 export async function deleteTransaction(
@@ -166,23 +161,12 @@ export async function deleteTransaction(
     return removed;
   }
 
-  // Use a delete-returning query and verify ownership afterward.
+  // Scope by owner so one user can never delete another user's row.
   const rows = await db
     .delete(transactions)
-    .where(eq(transactions.id, id))
+    .where(and(eq(transactions.id, id), eq(transactions.userId, userId)))
     .returning();
 
   if (rows.length === 0) return null;
-
-  const row = rows[0];
-  if (row.userId !== userId) return null;
-
-  return mapDbTransaction(row);
-}
-
-export async function getSpendingStreak(
-  userId: string,
-): Promise<SpendingStreak> {
-  const userTransactions = await getTransactions(userId);
-  return computeSpendingStreak(userTransactions);
+  return mapDbTransaction(rows[0]);
 }

@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { PrivacySwitch } from "@/components/shared/PrivacySwitch";
+import { PalettePicker } from "@/components/shared/PalettePicker";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
@@ -8,6 +10,8 @@ import { useTheme } from "next-themes";
 import { LogOut, Sun, Moon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useI18n, type TranslationKey } from "@/lib/i18n";
+import { useCurrencyPreference } from "@/hooks/use-currency-preference";
+import { CURRENCIES } from "@/lib/money";
 
 const links = [
   ["/dashboard", "dashboard"],
@@ -17,6 +21,7 @@ const links = [
 export function Sidebar() {
   const pathname = usePathname();
   const { t, language, setLanguage } = useI18n();
+  const { currency, choose: chooseCurrency } = useCurrencyPreference();
   const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
@@ -57,10 +62,18 @@ export function Sidebar() {
 
       {/* Language & Theme toggles */}
       <div className="space-y-4 px-3 pb-4">
+        {/* Privacy */}
+        <div className="space-y-1.5">
+          <span className="font-mono text-[0.6rem] uppercase tracking-[0.12em] text-muted">
+            {t("privacySection")}
+          </span>
+          <PrivacySwitch className="[&_label>span:first-child]:text-sm" />
+        </div>
+
         {/* Language toggle */}
         <div className="space-y-1.5">
           <span className="font-mono text-[0.6rem] uppercase tracking-[0.12em] text-muted">
-            Language
+            {t("language")}
           </span>
           <div className="flex gap-1">
             <button
@@ -85,6 +98,29 @@ export function Sidebar() {
             >
               VI
             </button>
+          </div>
+        </div>
+
+        {/* Default currency for new entries */}
+        <div className="space-y-1.5">
+          <span className="font-mono text-[0.6rem] uppercase tracking-[0.12em] text-muted">
+            {t("currencyLabel")}
+          </span>
+          <div className="flex gap-1">
+            {CURRENCIES.map((code) => (
+              <button
+                key={code}
+                onClick={() => chooseCurrency(code)}
+                className={cn(
+                  "flex-1 cursor-pointer rounded-[3px] px-2 py-1.5 font-mono text-[0.7rem] uppercase tracking-[0.08em] transition-colors",
+                  currency === code
+                    ? "bg-primary/15 text-primary"
+                    : "text-text-dim hover:text-foreground",
+                )}
+              >
+                {code}
+              </button>
+            ))}
           </div>
         </div>
 
@@ -119,6 +155,10 @@ export function Sidebar() {
               {t("themeDark")}
             </button>
           </div>
+          <span className="block pt-2 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-muted">
+            {t("colorTheme")}
+          </span>
+          <PalettePicker compact />
         </div>
       </div>
 

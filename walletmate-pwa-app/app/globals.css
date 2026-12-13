@@ -7,7 +7,11 @@
   --card: oklch(0.15 0.015 175); /* #0d1a1c - surface */
   --muted: oklch(0.4 0.03 185); /* #3a5255 - disabled, placeholder */
   --muted-background: oklch(0.15 0.015 175); /* same as card */
-  --border: oklch(0.25 0.02 180); /* #1e2f31 - subtle dividers */
+  --border: color-mix(
+    in oklab,
+    oklch(0.25 0.02 180),
+    oklch(0.94 0.01 190) 18%
+  ); /* visible, not loud */
   --primary: oklch(0.88 0.16 165); /* #4fffb0 - accent green-mint */
   --primary-foreground: oklch(0.1 0.01 170); /* bg color for contrast */
   --accent: oklch(0.88 0.16 165); /* same as primary */
@@ -49,7 +53,11 @@
   --card: oklch(0.15 0.015 175);
   --muted: oklch(0.4 0.03 185);
   --muted-background: oklch(0.15 0.015 175);
-  --border: oklch(0.25 0.02 180);
+  --border: color-mix(
+    in oklab,
+    oklch(0.25 0.02 180),
+    oklch(0.94 0.01 190) 18%
+  ); /* visible, not loud */
   --primary: oklch(0.88 0.16 165);
   --primary-foreground: oklch(0.1 0.01 170);
   --accent: oklch(0.88 0.16 165);
@@ -82,21 +90,21 @@
   --card: #ffffff;
   --muted: #9ba3b5; /* cool slate grey */
   --muted-background: #eef0f6; /* light blue-grey */
-  --border: #dde1ec; /* soft blue-grey border */
+  --border: color-mix(in oklab, #dde1ec, #1a1d2e 18%); /* visible, not loud */
 
   /* Accent */
-  --primary: #4f6df5; /* vibrant slate blue */
+  --primary: #4560e6; /* slate blue, AA with white text and on its tint */
   --primary-foreground: #ffffff;
   --accent: #3b56d4; /* deeper blue */
   --accent-foreground: #ffffff;
 
   /* Semantic */
-  --destructive: #e04848; /* clean red */
-  --success: #2da562; /* fresh green */
-  --warning: #e6a832; /* warm amber */
+  --destructive: #cc3a3a; /* red, AA on white */
+  --success: #1d8449; /* green, AA on white */
+  --warning: #9a6a0c; /* deep amber, AA on white */
 
   /* Extended palette */
-  --text-dim: #7c839a; /* readable blue-grey */
+  --text-dim: #646b82; /* blue-grey, AA on white */
   --accent-dim: #eef1ff; /* pale blue tint */
 
   /* Chart palette */
@@ -248,6 +256,36 @@ h3 {
 
 .animate-in {
   animation: fadeUp 0.4s ease both;
+}
+
+/* iOS Dynamic Type: follow the system text size on touch devices only
+   (on desktop Safari this keyword is a small 13px). Sizes use rem, so the
+   whole UI scales with it. */
+@supports (font: -apple-system-body) {
+  @media (hover: none) and (pointer: coarse) {
+    html {
+      font: -apple-system-body;
+    }
+  }
+}
+
+/* Skeleton placeholder while content loads */
+.skeleton {
+  border-radius: 3px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--color-muted) 12%, transparent) 0%,
+    color-mix(in oklab, var(--color-muted) 24%, transparent) 50%,
+    color-mix(in oklab, var(--color-muted) 12%, transparent) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
 }
 
 /* Legacy animation support */

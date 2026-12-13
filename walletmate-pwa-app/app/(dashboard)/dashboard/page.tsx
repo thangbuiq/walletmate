@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo, useCallback } from "react";
+import dynamic from "next/dynamic";
 import { useSession } from "next-auth/react";
 import {
   TrendingUp,
@@ -9,53 +10,66 @@ import {
   PiggyBank,
   ChevronLeft,
   ChevronRight,
-  RefreshCw,
 } from "lucide-react";
 import { TransactionCard } from "@/components/shared/TransactionCard";
-import { IncomePrivacyToggle } from "@/components/shared/IncomePrivacyToggle";
-import { MonthlyTrendChart } from "@/components/charts/MonthlyTrendChart";
-import { CategoryBreakdown } from "@/components/charts/CategoryBreakdown";
-import { SpendingPaceChart } from "@/components/charts/SpendingPaceChart";
-import { RecurringIncomeRatioCard } from "@/components/charts/RecurringIncomeRatioCard";
-import { SmartInput } from "@/components/shared/SmartInput";
-import { ActiveRecurringList } from "@/components/dashboard/ActiveRecurringList";
-import {
-  useTransactions,
-  useUpdateTransaction,
-} from "@/hooks/use-transactions";
-import { InsightsList } from "@/components/dashboard/InsightsList";
-import { useInsights } from "@/hooks/use-insights";
+import { RevealButton } from "@/components/shared/RevealButton";
+import { Greeting } from "@/components/dashboard/Greeting";
+import { TodaySnapshot } from "@/components/dashboard/TodaySnapshot";
+import { MaskedAmount } from "@/components/shared/MaskedAmount";
+import { EntryPanel } from "@/components/shared/EntryPanel";
+import { DailyTips } from "@/components/dashboard/DailyTips";
+import { useTransactions } from "@/hooks/use-transactions";
 import { useI18n, useCurrency } from "@/lib/i18n";
 import { formatCurrency } from "@/lib/utils";
-import { formatMaskedCurrency } from "@/lib/privacy";
-import { useConfirm } from "@/components/ui/confirm-dialog";
+import { formatMaskedCurrency, MASKED_PERCENT } from "@/lib/privacy";
 import {
   buildCashFlowTrend,
   buildSpendingPace,
   buildTopCategorySpend,
-  getMonthlyRecurringExpense,
 } from "@/lib/analytics";
 
 type OverviewMode = "month" | "year";
+
+function ChartSkeleton() {
+  return (
+    <div
+      className="rounded-[4px] border border-border bg-card p-4 sm:p-6"
+      aria-hidden="true"
+    >
+      <div className="skeleton mb-4 h-4 w-1/3" />
+      <div className="skeleton h-56 w-full" />
+    </div>
+  );
+}
+
+// Recharts is heavy: load charts after the first paint, behind skeletons.
+const CategoryBreakdown = dynamic(
+  () =>
+    import("@/components/charts/CategoryBreakdown").then(
+      (m) => m.CategoryBreakdown,
+    ),
+  { ssr: false, loading: ChartSkeleton },
+);
+const MonthlyTrendChart = dynamic(
+  () =>
+    import("@/components/charts/MonthlyTrendChart").then(
+      (m) => m.MonthlyTrendChart,
+    ),
+  { ssr: false, loading: ChartSkeleton },
+);
+const SpendingPaceChart = dynamic(
+  () =>
+    import("@/components/charts/SpendingPaceChart").then(
+      (m) => m.SpendingPaceChart,
+    ),
+  { ssr: false, loading: ChartSkeleton },
+);
 
 export default function DashboardPage() {
   const { t, language } = useI18n();
   const { currency } = useCurrency();
   const { data: session } = useSession();
-  const { data: transactions = [] } = useTransactions();
-  const updateTransaction = useUpdateTransaction();
-  const { confirm } = useConfirm();
-  const {
-    data: insightsData,
-    isLoading: isInsightsLoading,
-    isError: isInsightsError,
-    regenerate,
-    isRegenerating,
-    regenerateError,
-  } = useInsights({
-    transactions,
-    language,
-  });
+  const { data: transactions = [], isLoading } = useTransactions();
 
   const now = useMemo(() => new Date(), []);
   const currentMonthIndex = now.getMonth();
@@ -63,11 +77,6 @@ export default function DashboardPage() {
   const [overviewMode, setOverviewMode] = useState<OverviewMode>("month");
   const [selectedMonth, setSelectedMonth] = useState(currentMonthIndex);
   const [selectedYear, setSelectedYear] = useState(currentYear);
-  const [showIncomeAmounts, setShowIncomeAmounts] = useState(false);
-
-  const walletLabel = session?.user?.githubUsername
-    ? `Ví của "${session.user.githubUsername}"`
-    : t("dashboard");
 
   const recentTransactions = transactions.slice(0, 5);
 
@@ -198,17 +207,6 @@ export default function DashboardPage() {
       }),
     [analyticsMonth, selectedYear, transactions],
   );
-  const monthlyRecurringExpense = useMemo(
-    () => getMonthlyRecurringExpense(filteredTransactions),
-    [filteredTransactions],
-  );
-  const selectedPeriodIncome = useMemo(
-    () =>
-      filteredTransactions
-        .filter((item) => item.type === "income")
-        .reduce((sum, item) => sum + item.amount, 0),
-    [filteredTransactions],
-  );
 
   const overviewPeriodLabel =
     overviewMode === "month"
@@ -271,24 +269,26 @@ export default function DashboardPage() {
   return (
     <div className="space-y-7 animate-in sm:space-y-12 lg:space-y-16">
       {/* Page Heading */}
-      <div>
-        <span className="eyebrow mb-3 block">Dashboard</span>
-        <h1 className="font-serif text-[2rem] font-normal leading-[1.08] text-foreground sm:text-[2.5rem]">
-          {walletLabel}
-        </h1>
+      <div className="space-y-3">
+        <Greeting name={session?.user?.name ?? session?.user?.githubUsername} />
+        <TodaySnapshot transactions={transactions} currency={currency} />
       </div>
 
-      {/* Smart Input - Primary feature */}
+      {/* Add transaction - primary action */}
       <section>
-        <span className="eyebrow mb-3 block sm:mb-4">Smart Input</span>
-        <SmartInput />
+        <h2 className="eyebrow mb-3 block sm:mb-4">{t("addTransaction")}</h2>
+        <EntryPanel />
       </section>
 
       {/* Summary Stats */}
       <section>
         <div className="mb-4 flex flex-col gap-4 sm:mb-6 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
           <div>
-            <span className="eyebrow block">Overview</span>
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="eyebrow block">{t("overview")}</h2>
+              {/* Show/hide income sits with the numbers it controls */}
+              <RevealButton />
+            </div>
             <div className="mt-1 flex items-center gap-1">
               <button
                 type="button"
@@ -313,11 +313,6 @@ export default function DashboardPage() {
             </div>
           </div>
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center sm:justify-start">
-            <IncomePrivacyToggle
-              isVisible={showIncomeAmounts}
-              onToggle={() => setShowIncomeAmounts((value) => !value)}
-              className="min-h-11 w-full sm:w-auto"
-            />
             <div className="grid grid-cols-2 overflow-hidden rounded-[4px] border border-border sm:flex">
               <button
                 type="button"
@@ -346,109 +341,75 @@ export default function DashboardPage() {
         </div>
 
         <div className="grid grid-cols-2 gap-2 sm:gap-5 lg:grid-cols-4">
-          {overviewItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <article
+          {isLoading &&
+            overviewItems.map((item) => (
+              <div
                 key={item.label}
-                className="card-shadow min-w-0 overflow-hidden rounded-[4px] border border-border bg-card p-3 transition-colors hover:border-muted sm:p-5"
+                className="rounded-[4px] border border-border bg-card p-3 sm:p-5"
+                aria-hidden="true"
               >
-                <div className="mb-3 flex min-w-0 items-center gap-2">
-                  <Icon className={`h-4 w-4 shrink-0 ${item.iconColor}`} />
-                  <p className="min-w-0 font-mono text-[0.56rem] uppercase tracking-[0.08em] text-muted [overflow-wrap:anywhere] sm:text-[0.65rem] sm:tracking-[0.1em]">
-                    {item.label}
+                <div className="skeleton mb-4 h-3 w-2/3" />
+                <div className="skeleton h-6 w-1/2" />
+              </div>
+            ))}
+          {!isLoading &&
+            overviewItems.map((item) => {
+              const Icon = item.icon;
+              return (
+                <article
+                  key={item.label}
+                  className="card-shadow min-w-0 overflow-hidden rounded-[4px] border border-border bg-card p-3 transition-colors hover:border-muted sm:p-5"
+                >
+                  <div className="mb-3 flex min-w-0 items-center gap-2">
+                    <Icon className={`h-4 w-4 shrink-0 ${item.iconColor}`} />
+                    <p className="min-w-0 font-mono text-[0.56rem] uppercase tracking-[0.08em] text-muted [overflow-wrap:anywhere] sm:text-[0.65rem] sm:tracking-[0.1em]">
+                      {item.label}
+                    </p>
+                  </div>
+                  <p className="mt-2 min-w-0 font-mono text-[0.82rem] font-medium leading-snug text-foreground tabular-nums [overflow-wrap:anywhere] min-[430px]:text-sm sm:text-xl">
+                    <MaskedAmount
+                      value={item.value}
+                      sensitive={item.isIncomeRelated}
+                      mask={
+                        item.label === t("savingsRate")
+                          ? MASKED_PERCENT
+                          : formatMaskedCurrency(currency)
+                      }
+                    />
                   </p>
-                </div>
-                <p className="mt-2 min-w-0 font-mono text-[0.82rem] font-medium leading-snug text-foreground tabular-nums [overflow-wrap:anywhere] min-[430px]:text-sm sm:text-xl">
-                  {item.isIncomeRelated && !showIncomeAmounts
-                    ? item.label === t("savingsRate")
-                      ? "***%"
-                      : formatMaskedCurrency(currency)
-                    : item.value}
-                </p>
-                <p className="mt-2 min-w-0 font-mono text-[0.56rem] uppercase leading-snug tracking-[0.06em] text-muted [overflow-wrap:anywhere] sm:text-[0.62rem] sm:tracking-[0.08em]">
-                  {item.isIncomeRelated && !showIncomeAmounts
-                    ? item.label === t("savingsRate")
-                      ? `***${t("percentagePointShort")}`
-                      : formatMaskedCurrency(currency)
-                    : item.delta}{" "}
-                  {t("vsPrevious")}
-                </p>
-              </article>
-            );
-          })}
+                  <p className="mt-2 min-w-0 font-mono text-[0.56rem] uppercase leading-snug tracking-[0.06em] text-muted [overflow-wrap:anywhere] sm:text-[0.62rem] sm:tracking-[0.08em]">
+                    <MaskedAmount
+                      value={item.delta}
+                      sensitive={item.isIncomeRelated}
+                      mask={
+                        item.label === t("savingsRate")
+                          ? `••${t("percentagePointShort")}`
+                          : formatMaskedCurrency(currency)
+                      }
+                    />{" "}
+                    {t("vsPrevious")}
+                  </p>
+                </article>
+              );
+            })}
         </div>
-      </section>
-
-      {/* Active Recurring */}
-      <section>
-        <span className="eyebrow mb-4 block sm:mb-6">
-          {t("activeRecurringTitle")}
-        </span>
-        <ActiveRecurringList
-          transactions={transactions}
-          currency={currency}
-          onSetEndDate={(id, endDate) => {
-            const txn = transactions.find((t) => t.id === id);
-            if (!txn) return;
-            updateTransaction.mutate({
-              id,
-              payload: {
-                type: txn.type,
-                amount: txn.amount,
-                category: txn.category,
-                description: txn.description,
-                transactionDate: txn.transactionDate,
-                recurring: true,
-                recurringFreq: txn.recurringFreq,
-                recurringEndDate: endDate,
-                syncStatus: txn.syncStatus,
-              },
-            });
-          }}
-          onCancelRecurring={async (txn) => {
-            if (
-              !(await confirm({
-                title: "Cancel Recurring",
-                description: t("recurringCancel") as string,
-                confirmText: "Stop Recurring",
-              }))
-            )
-              return;
-            updateTransaction.mutate({
-              id: txn.id,
-              payload: {
-                type: txn.type,
-                amount: txn.amount,
-                category: txn.category,
-                description: txn.description,
-                transactionDate: txn.transactionDate,
-                recurring: false,
-                syncStatus: txn.syncStatus,
-              },
-            });
-          }}
-        />
       </section>
 
       {/* Charts */}
       <section>
-        <span className="eyebrow mb-4 block sm:mb-6">Analytics</span>
+        <h2 className="eyebrow mb-4 block sm:mb-6">{t("analytics")}</h2>
         <div className="grid gap-4 lg:grid-cols-5 lg:gap-6">
-          <div className="order-1 lg:col-span-3">
+          <div className="order-1 lg:col-span-5">
             <CategoryBreakdown
               data={categoryData}
               currency={currency}
               periodLabel={overviewPeriodLabel}
             />
           </div>
-          <div className="order-2 lg:col-span-2">
-            <RecurringIncomeRatioCard
-              monthlyIncome={selectedPeriodIncome}
-              monthlyRecurringExpense={monthlyRecurringExpense}
-              currency={currency}
-              hideIncomeAmounts={!showIncomeAmounts}
-            />
+          {/* Saving tips open the analytics: the takeaway before the charts */}
+          <div className="order-0 space-y-3 lg:col-span-5">
+            <h3 className="eyebrow block">{t("tipsTitle")}</h3>
+            <DailyTips transactions={transactions} currency={currency} />
           </div>
           <div className="order-3 space-y-4 lg:col-span-5 lg:grid lg:grid-cols-2 lg:gap-6 lg:space-y-0">
             <MonthlyTrendChart
@@ -463,48 +424,13 @@ export default function DashboardPage() {
         </div>
       </section>
 
-      {/* Advice */}
-      <section>
-        <div className="mb-4 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-center sm:justify-between">
-          <span className="eyebrow block">Advice</span>
-          <button
-            type="button"
-            onClick={() => regenerate()}
-            disabled={
-              transactions.length < 3 || isInsightsLoading || isRegenerating
-            }
-            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[3px] border border-border bg-card px-3 font-mono text-[0.65rem] uppercase tracking-[0.12em] text-muted transition-colors hover:border-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
-          >
-            <RefreshCw
-              className={`h-3.5 w-3.5 ${isRegenerating ? "animate-spin" : ""}`}
-            />
-            {isRegenerating
-              ? t("regeneratingInsights")
-              : t("regenerateInsights")}
-          </button>
-        </div>
-        {(isInsightsError || regenerateError) && (
-          <p className="mb-4 font-sans text-sm text-destructive">
-            {t("insightsError")}
-          </p>
-        )}
-        {isInsightsLoading ? (
-          <p className="font-sans text-sm text-muted">{t("loading")}</p>
-        ) : (
-          <InsightsList
-            insights={insightsData?.insights ?? []}
-            currency={currency}
-          />
-        )}
-      </section>
-
       {/* Recent Transactions */}
       <section>
-        <span className="eyebrow mb-4 block sm:mb-6">Recent</span>
+        <h2 className="eyebrow mb-4 block sm:mb-6">{t("recent")}</h2>
         <div className="card-shadow space-y-4 rounded-[4px] border border-border bg-card p-4 sm:p-6">
-          <h2 className="font-serif text-[1.25rem] text-foreground sm:text-[1.5rem]">
+          <h3 className="font-serif text-[1.25rem] text-foreground sm:text-[1.5rem]">
             {t("recentTransactions")}
-          </h2>
+          </h3>
           {recentTransactions.length === 0 ? (
             <p className="font-sans text-sm text-muted">
               {t("noTransactions")}
@@ -515,7 +441,6 @@ export default function DashboardPage() {
                 key={transaction.id}
                 transaction={transaction}
                 currency={currency}
-                hideIncomeAmount={!showIncomeAmounts}
               />
             ))
           )}

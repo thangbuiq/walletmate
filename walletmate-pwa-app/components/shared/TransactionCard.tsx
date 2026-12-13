@@ -1,25 +1,24 @@
-import { Repeat, X } from "lucide-react";
 import { formatCurrency } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
 import { formatMaskedCurrency } from "@/lib/privacy";
-import type { TranslationKey } from "@/lib/i18n";
+import { MaskedAmount } from "@/components/shared/MaskedAmount";
+import { categoryLabel } from "@/lib/categories";
+import { fillTemplate } from "@/lib/tips";
 import type { Transaction } from "@/types";
 
 export function TransactionCard({
   transaction,
   currency = "VND",
-  onCancelRecurring,
-  hideIncomeAmount = false,
 }: {
   transaction: Transaction;
   currency?: string;
-  onCancelRecurring?: (transaction: Transaction) => void;
-  hideIncomeAmount?: boolean;
 }) {
   const { t } = useI18n();
-
-  const isRecurring = transaction.recurring && transaction.recurringFreq;
-  const hasEndDate = Boolean(transaction.recurringEndDate);
+  // Shown in the unit it was entered in; converted value only as a hint.
+  const entered = transaction.currency ?? currency;
+  const enteredAmount = transaction.originalAmount ?? transaction.amount;
+  const converted = entered !== currency;
+  const sensitive = transaction.type === "income";
 
   return (
     <article className="rounded-[4px] border border-border bg-card p-4 transition-colors hover:border-muted sm:p-5">
@@ -27,53 +26,46 @@ export function TransactionCard({
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h4 className="font-sans text-base font-medium text-foreground">
-              {transaction.category}
+              {categoryLabel(transaction.category, t)}
             </h4>
-            {isRecurring && (
-              <span className="inline-flex items-center gap-1 rounded-[3px] border border-primary/30 bg-primary/5 px-1.5 py-0.5 font-mono text-[0.6rem] uppercase tracking-[0.08em] text-primary">
-                <Repeat className="h-3 w-3" />
-                {t(
-                  `recurring${
-                    transaction.recurringFreq!.charAt(0).toUpperCase() +
-                    transaction.recurringFreq!.slice(1)
-                  }` as TranslationKey,
-                )}
+            {transaction.syncStatus === "pending" && (
+              <span className="inline-flex items-center rounded-[3px] border border-border px-1.5 py-0.5 font-mono text-[0.6rem] uppercase tracking-[0.08em] text-muted">
+                {t("pendingSync")}
               </span>
             )}
           </div>
           <p className="mt-1 font-sans text-[0.95rem] leading-6 text-muted">
-            {transaction.description || "No description"}
+            {transaction.description || t("noDescription")}
           </p>
-          {isRecurring && hasEndDate && (
-            <p className="mt-1 font-sans text-xs text-muted">
-              {t("recurringUntil")} {transaction.recurringEndDate}
-            </p>
-          )}
         </div>
         <div className="flex items-center justify-between gap-3 sm:justify-end">
-          <div
-            className={`font-mono text-base font-medium [overflow-wrap:anywhere] ${
-              transaction.type === "expense"
-                ? "text-destructive"
-                : "text-success"
-            }`}
-          >
-            {transaction.type === "expense" ? "-" : "+"}
-            {transaction.type === "income" && hideIncomeAmount
-              ? formatMaskedCurrency(currency)
-              : formatCurrency(transaction.amount, currency)}
-          </div>
-          {isRecurring && onCancelRecurring && (
-            <button
-              type="button"
-              onClick={() => onCancelRecurring(transaction)}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[3px] border border-border text-muted transition-colors hover:border-destructive hover:text-destructive cursor-pointer"
-              aria-label={t("recurringCancel")}
-              title={t("recurringCancel")}
+          <div className="text-right">
+            <div
+              className={`font-mono text-base font-medium [overflow-wrap:anywhere] ${
+                transaction.type === "expense"
+                  ? "text-destructive"
+                  : "text-success"
+              }`}
             >
-              <X className="h-4 w-4" />
-            </button>
-          )}
+              {transaction.type === "expense" ? "-" : "+"}
+              <MaskedAmount
+                value={formatCurrency(enteredAmount, entered)}
+                mask={formatMaskedCurrency(entered)}
+                sensitive={sensitive}
+              />
+            </div>
+            {converted && (
+              <p className="font-mono text-[0.7rem] text-muted">
+                <MaskedAmount
+                  value={fillTemplate(t("convertedApprox"), {
+                    amount: formatCurrency(transaction.amount, currency),
+                  })}
+                  mask={formatMaskedCurrency(currency)}
+                  sensitive={sensitive}
+                />
+              </p>
+            )}
+          </div>
         </div>
       </div>
       <p className="mt-2 font-mono text-[0.65rem] uppercase tracking-[0.12em] text-muted">
