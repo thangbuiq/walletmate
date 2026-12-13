@@ -22,11 +22,7 @@ function Section({
   return (
     <section className="space-y-2">
       {/* Not an <h3>: the global serif heading style would override this. */}
-      <p
-        role="heading"
-        aria-level={3}
-        className="px-4 font-mono text-[0.6875rem] uppercase tracking-[0.1em] text-muted"
-      >
+      <p role="heading" aria-level={3} className="eyebrow px-4">
         {title}
       </p>
       <div className="divide-y divide-border overflow-hidden rounded-[4px] border border-border bg-card px-4">

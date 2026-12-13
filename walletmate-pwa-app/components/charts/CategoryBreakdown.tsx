@@ -87,7 +87,7 @@ export function CategoryBreakdown({
         <h3 className="min-w-0 font-serif text-lg leading-tight text-foreground">
           {t("expenseCategories")}
           {periodLabel ? (
-            <span className="mt-1 block font-mono text-[0.6rem] uppercase tracking-[0.1em] text-muted">
+            <span className="mt-1 block font-mono text-[0.6rem] font-normal uppercase tracking-[0.1em] text-muted">
               {periodLabel}
             </span>
           ) : null}
@@ -98,7 +98,7 @@ export function CategoryBreakdown({
       </div>
 
       <div className="grid min-h-0 flex-1 gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-center">
-        <div className="relative mx-auto h-40 w-full max-w-56 sm:h-full sm:max-w-none">
+        <div className="relative mx-auto h-52 w-full max-w-56 sm:h-full sm:max-w-none">
           {mounted ? (
             <>
               <ResponsiveContainer
@@ -114,8 +114,8 @@ export function CategoryBreakdown({
                     nameKey="category"
                     cx="50%"
                     cy="50%"
-                    innerRadius="64%"
-                    outerRadius="92%"
+                    innerRadius="78%"
+                    outerRadius="96%"
                     paddingAngle={2}
                     stroke="var(--card)"
                     strokeWidth={2}
@@ -147,7 +147,7 @@ export function CategoryBreakdown({
                 <span className="font-mono text-[0.58rem] uppercase tracking-[0.12em] text-muted">
                   {t("totalExpenses")}
                 </span>
-                <span className="mt-1 max-w-full font-mono text-[0.95rem] font-bold leading-tight text-foreground tabular-nums [overflow-wrap:anywhere]">
+                <span className="mt-1 max-w-full font-mono text-base font-bold leading-tight text-foreground tabular-nums [overflow-wrap:anywhere]">
                   {formatCurrency(total, currency)}
                 </span>
               </div>

@@ -60,15 +60,12 @@ export function TransactionFields({
   return (
     <div className="space-y-4 sm:space-y-3">
       {/* Type */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <span className={labelClass} id={`${idPrefix}-type`}>
-          {t("type")}
-        </span>
+      <div>
         <div
           role="radiogroup"
-          aria-labelledby={`${idPrefix}-type`}
+          aria-label={t("type")}
           data-segmented
-          className="grid grid-cols-2 gap-1 rounded-[3px] border border-border p-0.5 sm:flex"
+          className="grid grid-cols-2 gap-1 rounded-[3px] border border-border p-0.5"
         >
           {(["expense", "income"] as const).map((type) => {
             const active = value.type === type;

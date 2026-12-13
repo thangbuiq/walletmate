@@ -1,5 +1,10 @@
 import { describe, expect, test } from "bun:test";
-import { dayPeriod, fillName, pickGreeting } from "@/lib/greeting";
+import {
+  dayPeriod,
+  fillName,
+  pickGreeting,
+  type DayPeriod,
+} from "@/lib/greeting";
 
 describe("greeting", () => {
   test("day periods", () => {
@@ -29,5 +34,23 @@ describe("greeting", () => {
     expect(first.line).toBe("Good morning, {name}!");
     const last = pickGreeting("night", "vi", () => 0.999);
     expect(last.line).toBe("Ngủ ngon nha {name}!");
+  });
+
+  test("every line stays short enough for one row", () => {
+    const hours: DayPeriod[] = [
+      "morning",
+      "noon",
+      "afternoon",
+      "evening",
+      "night",
+    ];
+    for (const language of ["vi", "en"] as const) {
+      for (const period of hours) {
+        for (let i = 0; i < 10; i++) {
+          const { line } = pickGreeting(period, language, () => i / 10);
+          expect(fillName(line, "Hermes").length).toBeLessThanOrEqual(24);
+        }
+      }
+    }
   });
 });

@@ -40,8 +40,9 @@ html.light[data-palette="nothing"] {
   --border: #dededb;
 }
 
-/* Dot-matrix display type: titles, the greeting and big numbers */
-html :is(h1, h2:not(.eyebrow), .display-number, .display-text) {
+/* Dot-matrix display type: titles, headings, eyebrows and the greeting */
+html :is(h1, h2, h3, .eyebrow, .display-text) {
+  text-transform: uppercase;
   font-family: var(--dot-font);
   /* In a dot font weight is the dot size: 600 keeps round dots readable. */
   font-weight: 600;
@@ -53,25 +54,39 @@ html :is(h1, h2:not(.eyebrow), .display-number, .display-text) {
     "ELGR" 1;
 }
 
-/* Digits have no diacritics: keep Doto for numbers in every language. */
-html body .display-number {
-  font-family: var(--font-doto), var(--font-handjet), sans-serif;
+/* Money stays in mono: far easier to read than dot matrix. */
+html .display-number {
+  font-family: var(--font-space-mono), ui-monospace, monospace;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* Small dot type needs more size than the mono it replaced. */
+html .eyebrow {
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+  /* Thin dot letters fade out in the dim text color. */
+  color: color-mix(in srgb, var(--foreground) 85%, var(--background));
+}
+
+html h3:not(.eyebrow) {
+  font-size: 1.2rem;
+  line-height: 1.25;
 }
 
 html .display-text {
-  font-size: clamp(1.5rem, 6vw, 2rem);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-size: clamp(1.05rem, 5vw, 1.75rem);
+  letter-spacing: 0.02em;
   color: var(--foreground);
 }
 
-html :is(.eyebrow, .mono-label, dt) {
+html :is(.mono-label, dt) {
   font-family: var(--font-space-mono), ui-monospace, monospace;
   text-transform: uppercase;
   letter-spacing: 0.15em;
 }
 
-html :is(.eyebrow, .mono-label) {
+html .mono-label {
   color: var(--text-dim);
 }
 

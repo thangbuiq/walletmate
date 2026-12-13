@@ -40,7 +40,7 @@ export function Greeting({ name }: { name?: string | null }) {
       className="display-text flex min-h-[1.3em] items-center gap-2 leading-tight"
     >
       {pick && (
-        <span className="motion-safe:animate-[fade-in_300ms_ease-out]">
+        <span className="min-w-0 truncate motion-safe:animate-[fade-in_300ms_ease-out]">
           {fillName(pick.line, name)}
         </span>
       )}

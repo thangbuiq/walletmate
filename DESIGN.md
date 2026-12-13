@@ -200,14 +200,17 @@ hand on a phone; desktop gets the same layout with a sidebar.
 The look is inspired by Nothing and is the same in every theme. Three voices
 carry the interface:
 
-- **Dot matrix (Doto)** for display: page titles, the greeting and big
-  numbers. Vietnamese uses Handjet, because Doto has no Vietnamese letters.
+- **Dot matrix (Doto)**, uppercase, for display: page titles, card headings,
+  section eyebrows and the greeting. Vietnamese uses Handjet, because Doto has
+  no Vietnamese letters.
 - **Sans (Space Grotesk)** for reading: card titles, descriptions, settings.
-- **Mono (Space Mono)** for structure: eyebrows, labels, dates.
+- **Mono (Space Mono)** for structure and money: field labels, dates, amounts.
 
 The app ships six color themes (Classic, Nothing, Catppuccin, Dracula, Tokyo
 Night and Gruvbox), each with a light and a dark variant. Themes change colors
-only; fonts and shapes live in `app/design.css`. The tokens in this file are
+only; fonts and shapes live in `app/design.css`. Nothing keeps
+monochrome surfaces but full-color charts and green income, so data stays
+readable. The tokens in this file are
 the **Classic** theme and act as the reference.
 
 ## Colors

@@ -20,7 +20,7 @@ import { EntryPanel } from "@/components/shared/EntryPanel";
 import { DailyTips } from "@/components/dashboard/DailyTips";
 import { useTransactions } from "@/hooks/use-transactions";
 import { useI18n, useCurrency } from "@/lib/i18n";
-import { formatCurrency, toDotCurrency } from "@/lib/utils";
+import { formatCompactCurrency, formatCurrency } from "@/lib/utils";
 import { formatMaskedCurrency, MASKED_PERCENT } from "@/lib/privacy";
 import {
   buildCashFlowTrend,
@@ -228,7 +228,7 @@ export default function DashboardPage() {
     }
     const delta = current - previous;
     const sign = delta >= 0 ? "+" : "";
-    return `${sign}${formatCurrency(delta, currency)}`;
+    return `${sign}${formatCompactCurrency(delta, currency)}`;
   };
 
   const overviewItems = [
@@ -345,16 +345,16 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
           {isLoading &&
             overviewItems.map((item) => (
               <div
                 key={item.label}
-                className="rounded-[4px] border border-border bg-card p-3 sm:p-5"
+                className="rounded-[4px] border border-border bg-card p-2.5 sm:p-4"
                 aria-hidden="true"
               >
-                <div className="skeleton mb-4 h-3 w-2/3" />
-                <div className="skeleton h-6 w-1/2" />
+                <div className="skeleton mb-2 h-3 w-2/3" />
+                <div className="skeleton h-5 w-1/2" />
               </div>
             ))}
           {!isLoading &&
@@ -363,26 +363,28 @@ export default function DashboardPage() {
               return (
                 <article
                   key={item.label}
-                  className="card-shadow min-w-0 overflow-hidden rounded-[4px] border border-border bg-card p-3 transition-colors hover:border-muted sm:p-5"
+                  className="card-shadow min-w-0 overflow-hidden rounded-[4px] border border-border bg-card p-2.5 transition-colors hover:border-muted sm:p-4"
                 >
-                  <div className="mb-3 flex min-w-0 items-center gap-2">
-                    <Icon className={`h-4 w-4 shrink-0 ${item.iconColor}`} />
-                    <p className="min-w-0 font-mono text-[0.75rem] uppercase tracking-[0.08em] text-muted [overflow-wrap:anywhere]">
+                  <div className="flex min-w-0 items-center gap-1.5">
+                    <Icon
+                      className={`h-3.5 w-3.5 shrink-0 ${item.iconColor}`}
+                    />
+                    <p className="min-w-0 truncate font-mono text-[0.62rem] uppercase tracking-[0.04em] text-muted">
                       {item.label}
                     </p>
                   </div>
-                  <p className="display-number mt-2 min-w-0 font-mono text-[1.75rem] font-medium leading-snug text-foreground tabular-nums [overflow-wrap:anywhere] lg:text-2xl">
+                  <p className="display-number mt-1 min-w-0 font-mono text-[1.05rem] font-medium leading-snug text-foreground tabular-nums [overflow-wrap:anywhere] sm:text-xl">
                     <MaskedAmount
-                      value={toDotCurrency(item.value)}
+                      value={item.value}
                       sensitive={item.isIncomeRelated}
                       mask={
                         item.label === t("savingsRate")
                           ? MASKED_PERCENT
-                          : toDotCurrency(formatMaskedCurrency(currency))
+                          : formatMaskedCurrency(currency)
                       }
                     />
                   </p>
-                  <p className="mt-2 min-w-0 font-mono text-[0.75rem] leading-snug text-muted [overflow-wrap:anywhere]">
+                  <p className="min-w-0 truncate font-mono text-[0.65rem] leading-snug text-muted">
                     <MaskedAmount
                       value={item.delta}
                       sensitive={item.isIncomeRelated}

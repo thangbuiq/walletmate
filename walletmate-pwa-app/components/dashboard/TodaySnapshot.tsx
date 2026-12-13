@@ -5,7 +5,7 @@ import { Flame, TrendingDown, TrendingUp } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { fillTemplate } from "@/lib/tips";
 import { computeTodaySnapshot } from "@/lib/today-snapshot";
-import { formatCompactCurrency, toDotCurrency } from "@/lib/utils";
+import { formatCompactCurrency } from "@/lib/utils";
 import type { Transaction } from "@/types";
 
 const noopSubscribe = () => () => {};
@@ -41,9 +41,7 @@ export function TodaySnapshot({
       <div className="min-w-0 px-2.5 py-3 sm:px-5 sm:py-4">
         <dt className="font-sans text-xs text-muted">{t("snapshotToday")}</dt>
         <dd className="display-number mt-1 truncate font-mono text-[1.05rem] font-medium text-foreground min-[430px]:text-xl sm:text-2xl">
-          {snap
-            ? toDotCurrency(formatCompactCurrency(snap.spentToday, currency))
-            : " "}
+          {snap ? formatCompactCurrency(snap.spentToday, currency) : " "}
         </dd>
         <dd className="mt-0.5 font-sans text-[0.75rem] leading-tight text-muted">
           {snap
@@ -56,9 +54,7 @@ export function TodaySnapshot({
       <div className="min-w-0 px-2.5 py-3 sm:px-5 sm:py-4">
         <dt className="font-sans text-xs text-muted">{t("snapshotMonth")}</dt>
         <dd className="display-number mt-1 truncate font-mono text-[1.05rem] font-medium text-foreground min-[430px]:text-xl sm:text-2xl">
-          {snap
-            ? toDotCurrency(formatCompactCurrency(snap.spentMonth, currency))
-            : " "}
+          {snap ? formatCompactCurrency(snap.spentMonth, currency) : " "}
         </dd>
         <dd
           className={`mt-0.5 flex items-center gap-1 font-sans text-[0.75rem] leading-tight ${

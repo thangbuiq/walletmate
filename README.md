@@ -53,7 +53,7 @@ The interface is inspired by Nothing: dot-matrix titles (Doto, or Handjet for Vi
 | Theme | Feel |
 | --- | --- |
 | Classic | Mint on near-black, blue on white |
-| **Nothing** | Strict monochrome with signal red |
+| **Nothing** | Black and white with signal red, colorful charts |
 | Catppuccin | Soft pastel |
 | Dracula | Purple and pink |
 | Tokyo Night | Cool blue |
