@@ -13,14 +13,14 @@ const navItems = [
 ] as const;
 
 const tabClass =
-  "flex min-h-[60px] w-full cursor-pointer touch-manipulation flex-col items-center justify-center rounded-[3px] border border-transparent transition-colors";
+  "flex min-h-[68px] w-full cursor-pointer touch-manipulation flex-col items-center justify-center rounded-[3px] border border-transparent transition-colors";
 
 export function BottomNav() {
   const pathname = usePathname();
   const { t } = useI18n();
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 px-2 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-1.5 backdrop-blur-[12px] md:hidden">
+    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 px-2 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-2 backdrop-blur-[12px] md:hidden">
       <ul className="grid grid-cols-3 gap-1">
         {navItems.map((item) => {
           const active = pathname.startsWith(item.href);
@@ -30,6 +30,7 @@ export function BottomNav() {
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
+                data-tab
                 className={cn(
                   tabClass,
                   active

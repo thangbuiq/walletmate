@@ -177,8 +177,10 @@ html input[role="switch"]:checked + span > span {
   background: var(--on-signal);
 }
 
-/* The selected segment gets a fine signal outline */
-html [role="radio"][aria-checked="true"]:not([class*="flex-col"]) {
+/* The selected segment, toggle or bottom tab gets a fine signal outline */
+html [role="radio"][aria-checked="true"]:not([class*="flex-col"]),
+html [data-segmented] > button[aria-pressed="true"],
+html nav [data-tab][aria-current="page"] {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--signal) 75%, transparent);
 }
 
@@ -191,14 +193,11 @@ html
   box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 60%, transparent);
 }
 
-/* The current tab is underlined with a short dash */
-html nav a[aria-current="page"]::after {
-  content: "";
-  width: 18px;
-  height: 2px;
-  margin-top: 3px;
-  border-radius: 9999px;
-  background: var(--signal);
+/* Tabs and toggles tint while a finger is on them. Instant in, fades out. */
+html nav [data-tab]:active,
+html [data-segmented] > button:active:not(:disabled) {
+  background-color: color-mix(in srgb, var(--foreground) 16%, transparent);
+  transition-duration: 0s;
 }
 
 /* Snappy, mechanical motion */

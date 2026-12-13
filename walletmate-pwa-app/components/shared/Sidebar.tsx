@@ -76,9 +76,10 @@ export function Sidebar() {
           <span className="font-mono text-[0.6rem] uppercase tracking-[0.12em] text-muted">
             {t("language")}
           </span>
-          <div className="flex gap-1">
+          <div data-segmented className="flex gap-1">
             <button
               onClick={() => setLanguage("en")}
+              aria-pressed={language === "en"}
               className={cn(
                 "flex-1 rounded-[3px] px-2 py-1.5 font-mono text-[0.7rem] uppercase tracking-[0.08em] transition-colors cursor-pointer",
                 language === "en"
@@ -90,6 +91,7 @@ export function Sidebar() {
             </button>
             <button
               onClick={() => setLanguage("vi")}
+              aria-pressed={language === "vi"}
               className={cn(
                 "flex-1 rounded-[3px] px-2 py-1.5 font-mono text-[0.7rem] uppercase tracking-[0.08em] transition-colors cursor-pointer",
                 language === "vi"
@@ -107,11 +109,12 @@ export function Sidebar() {
           <span className="font-mono text-[0.6rem] uppercase tracking-[0.12em] text-muted">
             {t("currencyLabel")}
           </span>
-          <div className="flex gap-1">
+          <div data-segmented className="flex gap-1">
             {CURRENCIES.map((code) => (
               <button
                 key={code}
                 onClick={() => chooseCurrency(code)}
+                aria-pressed={currency === code}
                 className={cn(
                   "flex-1 cursor-pointer rounded-[3px] px-2 py-1.5 font-mono text-[0.7rem] uppercase tracking-[0.08em] transition-colors",
                   currency === code
@@ -130,9 +133,10 @@ export function Sidebar() {
           <span className="font-mono text-[0.6rem] uppercase tracking-[0.12em] text-muted">
             {t("appearance")}
           </span>
-          <div className="flex gap-1">
+          <div data-segmented className="flex gap-1">
             <button
               onClick={() => setTheme("light")}
+              aria-pressed={mounted && resolvedTheme === "light"}
               className={cn(
                 "flex-1 flex items-center justify-center gap-1 rounded-[3px] px-2 py-1.5 font-mono text-[0.7rem] uppercase tracking-[0.08em] transition-colors cursor-pointer",
                 mounted && resolvedTheme === "light"
@@ -145,6 +149,7 @@ export function Sidebar() {
             </button>
             <button
               onClick={() => setTheme("dark")}
+              aria-pressed={mounted && resolvedTheme === "dark"}
               className={cn(
                 "flex-1 flex items-center justify-center gap-1 rounded-[3px] px-2 py-1.5 font-mono text-[0.7rem] uppercase tracking-[0.08em] transition-colors cursor-pointer",
                 mounted && resolvedTheme === "dark"

@@ -323,7 +323,7 @@ export default function DashboardPage() {
                 aria-pressed={overviewMode === "month"}
                 className={`min-h-11 px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em] transition-colors ${
                   overviewMode === "month"
-                    ? "bg-primary text-primary-foreground"
+                    ? "bg-primary/15 text-primary"
                     : "bg-card text-muted hover:text-foreground"
                 }`}
               >
@@ -335,7 +335,7 @@ export default function DashboardPage() {
                 aria-pressed={overviewMode === "year"}
                 className={`min-h-11 px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em] transition-colors ${
                   overviewMode === "year"
-                    ? "bg-primary text-primary-foreground"
+                    ? "bg-primary/15 text-primary"
                     : "bg-card text-muted hover:text-foreground"
                 }`}
               >
