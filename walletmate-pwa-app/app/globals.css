@@ -690,3 +690,38 @@ html.lenis body {
     }
   }
 }
+
+/* Onboarding and login: each screen slides up, content just after its title. */
+@keyframes stepIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.step-in {
+  animation: stepIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.step-in-late {
+  animation-delay: 0.1s;
+}
+
+/* Onboarding demo: the AI reading a receipt. */
+@keyframes scan {
+  0%,
+  100% {
+    top: 0;
+  }
+  50% {
+    top: calc(100% - 2px);
+  }
+}
+
+.scan-line {
+  animation: scan 1.1s ease-in-out infinite;
+}

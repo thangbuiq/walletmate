@@ -1,8 +1,8 @@
 import { BottomNav } from "@/components/shared/BottomNav";
-import { CurrencyOnboarding } from "@/components/shared/CurrencyOnboarding";
 import { IncomeVisibilityBoundary } from "@/components/shared/IncomeVisibility";
 import { InstallBanner } from "@/components/shared/InstallBanner";
 import { OfflineBanner } from "@/components/shared/OfflineBanner";
+import { Onboarding } from "@/components/shared/Onboarding";
 import { Sidebar } from "@/components/shared/Sidebar";
 
 export default function DashboardLayout({
@@ -22,7 +22,7 @@ export default function DashboardLayout({
         </main>
       </div>
       <BottomNav />
-      <CurrencyOnboarding />
+      <Onboarding />
     </div>
   );
 }

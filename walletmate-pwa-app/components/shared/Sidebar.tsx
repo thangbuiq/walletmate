@@ -167,7 +167,7 @@ export function Sidebar() {
       <div className="px-3 pb-6">
         <AccountStatus className="px-3 pb-2 text-xs" />
         <button
-          onClick={() => signOut({ callbackUrl: "/login" })}
+          onClick={() => signOut({ callbackUrl: "/#login" })}
           className="flex w-full items-center gap-2 rounded-[3px] px-3 py-2 font-mono text-[0.75rem] uppercase tracking-[0.1em] text-text-dim transition-colors hover:text-foreground cursor-pointer"
         >
           <LogOut className="h-3.5 w-3.5" />

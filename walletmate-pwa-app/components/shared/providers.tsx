@@ -35,7 +35,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(createQueryClient);
 
   return (
-    <ThemeProvider attribute="class" defaultTheme="dark">
+    <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
       <SessionProvider>
         <I18nProvider>
           <QueryClientProvider client={queryClient}>

@@ -3,10 +3,28 @@
 import { useCallback, useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCurrency } from "@/lib/i18n";
+import { DEMO_ONBOARDED_KEY, needsOnboarding } from "@/lib/onboarding";
 import type { UserSettings } from "@/lib/user-settings";
 import type { CurrencyCode } from "@/types";
 
 const KEY = ["settings"] as const;
+
+// The query only has data in the browser, so these never run on the server.
+function readDemoOnboarded() {
+  try {
+    return localStorage.getItem(DEMO_ONBOARDED_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function rememberDemoOnboarding() {
+  try {
+    localStorage.setItem(DEMO_ONBOARDED_KEY, "1");
+  } catch {
+    // Private mode: ask again next time.
+  }
+}
 
 /**
  * The user's default currency: saved on the account, mirrored in
@@ -38,7 +56,10 @@ export function useCurrencyPreference() {
     },
     onMutate: (next) => {
       setCurrency(next);
+      const previous = queryClient.getQueryData<UserSettings>(KEY);
+      if (previous?.isDemo) rememberDemoOnboarding();
       queryClient.setQueryData<UserSettings>(KEY, {
+        ...previous,
         currency: next,
         currencyConfirmed: true,
       });
@@ -50,8 +71,8 @@ export function useCurrencyPreference() {
   return {
     currency,
     choose,
-    /** True on an account that has never picked a currency. */
-    needsChoice: settings.data ? !settings.data.currencyConfirmed : false,
+    /** True on an account that has not been through onboarding yet. */
+    needsChoice: needsOnboarding(settings.data, readDemoOnboarded()),
     serverCurrency: settings.data?.currencyConfirmed
       ? settings.data.currency
       : undefined,

@@ -2,6 +2,10 @@
 
 import { signIn } from "next-auth/react";
 import { useState } from "react";
+import {
+  AUTH_PRIMARY_BUTTON,
+  AUTH_SECONDARY_BUTTON,
+} from "@/components/shared/AuthShell";
 
 function GitHubIcon({ className }: { className?: string }) {
   return (
@@ -37,29 +41,37 @@ export function LoginForm({
   return (
     <div className="space-y-3">
       <button
+        type="button"
         onClick={handleGitHubLogin}
         disabled={loading !== null || !githubOAuthEnabled}
-        className="flex w-full items-center justify-center gap-2 rounded-md bg-foreground px-4 py-3 text-background transition-colors hover:bg-foreground/90 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+        className={AUTH_PRIMARY_BUTTON}
         title={
           githubOAuthEnabled
             ? undefined
-            : "GitHub OAuth is not configured for this environment"
+            : "GitHub sign-in is not configured for this environment"
         }
       >
         <GitHubIcon className="h-5 w-5" />
-        <span className="font-mono text-xs font-normal uppercase tracking-[0.08em]">
-          {loading === "github" ? "Connecting..." : "Continue with GitHub"}
+        {loading === "github" ? "Connecting..." : "Continue with GitHub"}
+      </button>
+
+      <button type="button" disabled className={AUTH_SECONDARY_BUTTON}>
+        <span aria-hidden="true" className="font-sans text-base font-bold">
+          G
+        </span>
+        Google
+        <span className="rounded-full border border-border px-2 py-0.5 text-[0.6rem]">
+          Coming soon
         </span>
       </button>
 
       <button
+        type="button"
         onClick={handleDemoLogin}
         disabled={loading !== null}
-        className="w-full rounded-md border border-border bg-background px-4 py-3 text-foreground transition-colors hover:bg-accent hover:text-accent-foreground disabled:opacity-50 cursor-pointer"
+        className={AUTH_SECONDARY_BUTTON}
       >
-        <span className="font-mono text-xs font-normal uppercase tracking-[0.08em]">
-          {loading === "demo" ? "Loading..." : "Try Demo"}
-        </span>
+        {loading === "demo" ? "Loading..." : "Try demo account"}
       </button>
     </div>
   );

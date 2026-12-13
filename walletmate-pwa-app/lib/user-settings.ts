@@ -9,16 +9,13 @@ export type UserSettings = {
   currency: CurrencyCode;
   /** False until the user has picked a currency once. */
   currencyConfirmed: boolean;
+  /** The shared demo account: nothing is saved for it on the server. */
+  isDemo?: boolean;
 };
-
-// The demo account has no DB row: keep its choice in memory.
-const demoSettings = new Map<string, UserSettings>();
 
 export async function getUserSettings(userId: string): Promise<UserSettings> {
   if (isDemoUser(userId)) {
-    return (
-      demoSettings.get(userId) ?? { currency: "VND", currencyConfirmed: false }
-    );
+    return { currency: "VND", currencyConfirmed: false, isDemo: true };
   }
   const rows = await db
     .select({ currency: users.currency, currencySetAt: users.currencySetAt })
@@ -37,10 +34,7 @@ export async function setUserCurrency(
   currency: CurrencyCode,
 ): Promise<UserSettings> {
   const settings = { currency, currencyConfirmed: true };
-  if (isDemoUser(userId)) {
-    demoSettings.set(userId, settings);
-    return settings;
-  }
+  if (isDemoUser(userId)) return { ...settings, isDemo: true };
   await db
     .update(users)
     .set({ currency, currencySetAt: new Date(), updatedAt: new Date() })
