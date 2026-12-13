@@ -75,3 +75,15 @@ export function computeSpendingStreak(
     lastTransactionDate: sortedDates[0].toISOString().slice(0, 10),
   };
 }
+
+/** A saved record as the edit form shows it: in the unit it was entered in. */
+export function toEditDraft(transaction: Transaction) {
+  return {
+    type: transaction.type,
+    amount: transaction.originalAmount ?? transaction.amount,
+    currency: transaction.currency,
+    category: transaction.category,
+    description: transaction.description ?? "",
+    transactionDate: transaction.transactionDate,
+  };
+}

@@ -206,7 +206,8 @@ export const translations = {
     thisMonth: "Tháng này",
     thisYear: "Năm nay",
     noMatchingTransactions: "Không có giao dịch phù hợp",
-    deleteInCardViewTip: "Muốn xóa giao dịch? Chuyển sang chế độ Thẻ.",
+    deleteInCardViewTip: "Muốn sửa hoặc xóa? Chuyển sang chế độ Thẻ.",
+    editTransaction: "Sửa giao dịch",
     today: "Hôm nay",
     yesterday: "Hôm qua",
 
@@ -453,7 +454,8 @@ export const translations = {
     thisMonth: "This month",
     thisYear: "This year",
     noMatchingTransactions: "No transactions match these filters",
-    deleteInCardViewTip: "Want to delete a transaction? Switch to card view.",
+    deleteInCardViewTip: "Want to edit or delete? Switch to card view.",
+    editTransaction: "Edit transaction",
     today: "Today",
     yesterday: "Yesterday",
 

@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import { DateRangePicker } from "@/components/shared/DateRangePicker";
+import { EditTransactionSheet } from "@/components/shared/EditTransactionSheet";
 import { EntryPanel } from "@/components/shared/EntryPanel";
 import { ExportExcelButton } from "@/components/shared/ExportExcelButton";
 import { RevealButton } from "@/components/shared/RevealButton";
@@ -15,13 +16,7 @@ import {
 import { useCurrency, useI18n } from "@/lib/i18n";
 import { categoryLabel } from "@/lib/categories";
 import { createStoredChoice } from "@/lib/stored-choice";
-import {
-  FileSpreadsheet,
-  LayoutGrid,
-  Search,
-  Table2,
-  Trash2,
-} from "lucide-react";
+import { FileSpreadsheet, LayoutGrid, Search, Table2 } from "lucide-react";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import {
   Select,
@@ -46,11 +41,27 @@ const BatchTransactionImport = dynamic(
   },
 );
 
-const useViewMode = createStoredChoice<"card" | "table">(
+// "auto" until the user picks: cards on phones, the table on wider screens.
+const useViewChoice = createStoredChoice<"auto" | "card" | "table">(
   "walletmate-transactions-view",
-  ["card", "table"],
-  "table",
+  ["auto", "card", "table"],
+  "auto",
 );
+
+// Same width at which the bottom navigation appears.
+const PHONE = "(max-width: 767px)";
+
+function useIsPhone() {
+  return useSyncExternalStore(
+    (onChange) => {
+      const query = window.matchMedia(PHONE);
+      query.addEventListener("change", onChange);
+      return () => query.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia(PHONE).matches,
+    () => false,
+  );
+}
 
 function parseTransactionDate(dateValue: string) {
   return new Date(`${dateValue}T00:00:00`);
@@ -62,7 +73,11 @@ export default function TransactionsPage() {
   const { data = [], isLoading } = useTransactions();
   const deleteTransaction = useDeleteTransaction();
   const { confirm } = useConfirm();
-  const [viewMode, setViewMode] = useViewMode();
+  const [viewChoice, setViewMode] = useViewChoice();
+  const isPhone = useIsPhone();
+  const viewMode =
+    viewChoice === "auto" ? (isPhone ? "card" : "table") : viewChoice;
+  const [editing, setEditing] = useState<Transaction | null>(null);
   const [showImport, setShowImport] = useState(false);
   const [query, setQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState<"all" | "income" | "expense">(
@@ -294,31 +309,23 @@ export default function TransactionsPage() {
                   </p>
                   <div className="space-y-3">
                     {group.items.map((transaction) => (
-                      <div key={transaction.id} className="space-y-2">
-                        <TransactionCard
-                          transaction={transaction}
-                          currency={currency}
-                        />
-                        <div className="flex justify-end">
-                          <button
-                            onClick={async () => {
-                              if (
-                                await confirm({
-                                  title: t("deleteTitle"),
-                                  description: t("deleteConfirm"),
-                                })
-                              ) {
-                                deleteTransaction.mutate(transaction.id);
-                              }
-                            }}
-                            className="flex min-h-11 items-center justify-center gap-2 rounded-[3px] border border-border px-3 font-mono text-[0.68rem] uppercase tracking-[0.08em] text-muted transition-colors hover:border-destructive hover:text-destructive cursor-pointer"
-                            aria-label={t("deleteTransaction")}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                            {t("delete")}
-                          </button>
-                        </div>
-                      </div>
+                      <TransactionCard
+                        key={transaction.id}
+                        transaction={transaction}
+                        currency={currency}
+                        onEdit={() => setEditing(transaction)}
+                        onDelete={async () => {
+                          if (
+                            await confirm({
+                              title: t("deleteTitle"),
+                              description: t("deleteConfirm"),
+                              confirmText: t("delete"),
+                            })
+                          ) {
+                            deleteTransaction.mutate(transaction.id);
+                          }
+                        }}
+                      />
                     ))}
                   </div>
                 </div>
@@ -326,6 +333,13 @@ export default function TransactionsPage() {
             </div>
           )}
         </section>
+      )}
+
+      {editing && (
+        <EditTransactionSheet
+          transaction={editing}
+          onClose={() => setEditing(null)}
+        />
       )}
     </div>
   );

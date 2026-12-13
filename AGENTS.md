@@ -73,7 +73,7 @@ Runs: trailing-whitespace, end-of-file-fixer, check-yaml, check-merge-conflict, 
 - Tailwind CSS v4 with `@tailwindcss/postcss`
 - Strict TypeScript, `noEmit`
 - Dashboard analytics helpers live in `lib/analytics.ts`; chart components should stay presentational and use Recharts.
-- Transactions page defaults to table view. Delete actions are intentionally available from card view, with a table-view tip directing users to switch views.
+- Transactions page defaults to card view on phones and table view on wider screens, until the user picks one. Edit and delete are intentionally available from card view, with a table-view tip directing users to switch views.
 
 ## Deployment
 
