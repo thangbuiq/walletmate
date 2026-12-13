@@ -29,7 +29,7 @@ function Section({
       >
         {title}
       </p>
-      <div className="divide-y divide-border rounded-[4px] border border-border bg-card px-4">
+      <div className="divide-y divide-border overflow-hidden rounded-[4px] border border-border bg-card px-4">
         {children}
       </div>
     </section>
@@ -53,6 +53,7 @@ function Segmented<T extends string>({
       <div
         role="radiogroup"
         aria-label={label}
+        data-segmented
         className="grid shrink-0 grid-flow-col gap-0.5 rounded-[3px] border border-border p-0.5"
       >
         {options.map((option) => (
@@ -236,7 +237,8 @@ export function SettingsSheet({
             <button
               type="button"
               onClick={() => signOut({ callbackUrl: "/login" })}
-              className="flex min-h-11 w-full cursor-pointer items-center gap-3 py-3 text-left font-sans text-[1rem] text-destructive"
+              data-row
+              className="-mx-4 flex min-h-11 w-[calc(100%+2rem)] cursor-pointer items-center gap-3 px-4 py-3 text-left font-sans text-[1rem] text-destructive"
             >
               <LogOut className="h-4 w-4" aria-hidden="true" />
               {t("signOut")}

@@ -137,7 +137,7 @@ export function CategoryBreakdown({
                       border: "1px solid var(--border)",
                       borderRadius: "3px",
                       color: "var(--foreground)",
-                      fontFamily: "'IBM Plex Mono', monospace",
+                      fontFamily: "var(--font-space-mono), monospace",
                       fontSize: "0.75rem",
                     }}
                   />
@@ -147,7 +147,7 @@ export function CategoryBreakdown({
                 <span className="font-mono text-[0.58rem] uppercase tracking-[0.12em] text-muted">
                   {t("totalExpenses")}
                 </span>
-                <span className="mt-1 max-w-full font-mono text-[0.72rem] font-medium leading-tight text-foreground tabular-nums [overflow-wrap:anywhere] min-[430px]:text-[0.82rem]">
+                <span className="mt-1 max-w-full font-mono text-[0.95rem] font-bold leading-tight text-foreground tabular-nums [overflow-wrap:anywhere]">
                   {formatCurrency(total, currency)}
                 </span>
               </div>
@@ -173,10 +173,10 @@ export function CategoryBreakdown({
                 {item.category}
               </span>
               <span className="min-w-0 text-right">
-                <span className="block font-mono text-[0.72rem] leading-tight tabular-nums text-primary">
+                <span className="block font-mono text-[0.9rem] font-bold leading-tight tabular-nums text-primary">
                   {item.percent.toFixed(0)}%
                 </span>
-                <span className="block max-w-20 truncate font-mono text-[0.55rem] uppercase tracking-[0.04em] text-muted">
+                <span className="block whitespace-nowrap font-mono text-[0.75rem] text-muted">
                   {formatCurrency(item.amount, currency)}
                 </span>
               </span>

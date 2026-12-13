@@ -64,7 +64,7 @@ export function MonthlyTrendChart({
                 dataKey="month"
                 stroke="var(--muted)"
                 tick={{
-                  fontFamily: "'IBM Plex Mono', monospace",
+                  fontFamily: "var(--font-space-mono), monospace",
                   fontSize: "0.7rem",
                 }}
               />
@@ -91,7 +91,7 @@ export function MonthlyTrendChart({
                   border: "1px solid var(--border)",
                   borderRadius: "3px",
                   color: "var(--foreground)",
-                  fontFamily: "'IBM Plex Mono', monospace",
+                  fontFamily: "var(--font-space-mono), monospace",
                   fontSize: "0.75rem",
                 }}
               />

@@ -245,7 +245,10 @@ export default function TransactionsPage() {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-2 rounded-[3px] border border-border bg-card p-1 sm:inline-grid">
+          <div
+            data-segmented
+            className="grid grid-cols-2 gap-2 rounded-[3px] border border-border bg-card p-1 sm:inline-grid"
+          >
             <Toggle
               type="button"
               pressed={viewMode === "table"}

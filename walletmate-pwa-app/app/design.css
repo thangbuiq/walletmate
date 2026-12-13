@@ -1,0 +1,240 @@
+/*
+ * The app's design language, inspired by Nothing: dot-matrix display type,
+ * soft rounded modules, a dot grid and dashed schematic dividers.
+ * It applies to every theme; themes only change colors (lib/palette.ts).
+ */
+
+/* Set on body, where next/font defines its variables. */
+body {
+  --dot-font:
+    var(--font-doto), var(--font-handjet), var(--font-grotesk), sans-serif;
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--border) 72%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 18px 18px;
+}
+
+/* Vietnamese: lead with Handjet, never mix two fonts inside one word. */
+html:lang(vi) body {
+  --dot-font: var(--font-handjet), var(--font-grotesk), sans-serif;
+}
+
+/* Selection marks and switched-on toggles. */
+html {
+  --signal: var(--primary);
+  --on-signal: var(--primary-foreground);
+}
+
+/* The Nothing theme keeps its signal red and quieter borders. */
+html[data-palette="nothing"] {
+  --signal: #d71921;
+  --on-signal: #ffffff;
+}
+
+html.dark[data-palette="nothing"] {
+  --border: #262626;
+}
+
+html.light[data-palette="nothing"] {
+  --border: #dededb;
+}
+
+/* Dot-matrix display type: titles, the greeting and big numbers */
+html :is(h1, h2:not(.eyebrow), .display-number, .display-text) {
+  font-family: var(--dot-font);
+  /* In a dot font weight is the dot size: 600 keeps round dots readable. */
+  font-weight: 600;
+  letter-spacing: 0;
+  /* Round dots in Handjet; Doto ignores these axes. */
+  font-variation-settings:
+    "ROND" 100,
+    "ELSH" 16,
+    "ELGR" 1;
+}
+
+/* Digits have no diacritics: keep Doto for numbers in every language. */
+html body .display-number {
+  font-family: var(--font-doto), var(--font-handjet), sans-serif;
+}
+
+html .display-text {
+  font-size: clamp(1.5rem, 6vw, 2rem);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--foreground);
+}
+
+html :is(.eyebrow, .mono-label, dt) {
+  font-family: var(--font-space-mono), ui-monospace, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+
+html :is(.eyebrow, .mono-label) {
+  color: var(--text-dim);
+}
+
+html .serif-accent {
+  font-style: normal;
+  text-shadow: none;
+}
+
+/* Snapshot labels sit in narrow columns: keep them whole. */
+html dl dt {
+  font-size: 0.62rem;
+  letter-spacing: 0.02em;
+}
+
+/* Labels stay readable on dark themes; muted remains for placeholders. */
+html .text-muted {
+  color: var(--text-dim);
+}
+
+/* Soft corners: 14px modules, 10px controls. Only switches stay round. */
+html :is([class*="rounded-[4px]"], [class*="rounded-[8px]"], dl) {
+  border-radius: 14px;
+}
+
+html :is([class*="rounded-[3px]"], [class*="rounded-[2px]"]) {
+  border-radius: 10px;
+}
+
+/* Full-screen backdrops and full-width list rows are buttons too: they must
+   stay square (rows are clipped by their card). */
+html button:not([class*="inset-0"], [class*="rdp-day_button"], [data-row]) {
+  border-radius: 10px;
+}
+
+html input + span,
+html input + span > span {
+  border-radius: 9999px;
+}
+
+/* Segmented groups: outer radius = inner radius + padding, so the two curves
+   stay concentric. Mark the wrapper with data-segmented. */
+html [data-segmented] {
+  border-radius: 12px;
+}
+
+html [data-segmented] > button {
+  border-radius: 10px;
+}
+
+html [data-segmented][class~="p-1"] > button,
+html [data-segmented][class~="p-2"] > button {
+  border-radius: 8px;
+}
+
+html [data-segmented][class~="p-2"] {
+  border-radius: 16px;
+}
+
+/* Calendar ranges stay joined */
+html .rdp-range_start button {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+html .rdp-range_end button {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+/* Stacked buttons (swatches, currency choices, nav tabs) are cards */
+html button[class*="flex-col"],
+html nav a[class*="flex-col"] {
+  border-radius: 12px;
+}
+
+/* Flat: no shadows, glows or shimmer */
+html :is([class*="shadow"], .glass, .glow) {
+  box-shadow: none;
+}
+
+html .skeleton {
+  background: var(--border);
+  animation: none;
+}
+
+/* Schematic dividers */
+html :is(hr, .divide-x > *, [class*="border-t "]) {
+  border-style: dashed;
+}
+
+/* Signal: switched-on toggles and the current selection */
+html input[role="switch"]:checked + span {
+  background: var(--signal);
+  border-color: var(--signal);
+}
+
+html input[role="switch"]:checked + span > span {
+  background: var(--on-signal);
+}
+
+/* The selected segment gets a fine signal outline */
+html [role="radio"][aria-checked="true"]:not([class*="flex-col"]) {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--signal) 75%, transparent);
+}
+
+/* Expense / income keep their own meaning color */
+html
+  [role="radio"][aria-checked="true"]:is(
+    [class*="bg-destructive"],
+    [class*="bg-success"]
+  ) {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 60%, transparent);
+}
+
+/* The current tab is underlined with a short dash */
+html nav a[aria-current="page"]::after {
+  content: "";
+  width: 18px;
+  height: 2px;
+  margin-top: 3px;
+  border-radius: 9999px;
+  background: var(--signal);
+}
+
+/* Snappy, mechanical motion */
+html .animate-in {
+  animation-duration: 0.15s;
+  animation-timing-function: linear;
+}
+
+/* Monochrome inversion on hover (pointer devices only) */
+@media (hover: hover) {
+  html
+    button:not(
+      [role="radio"],
+      [aria-pressed],
+      [class*="flex-col"],
+      [class*="inset-0"],
+      [class*="rdp-day_button"],
+      [role="combobox"]
+    ):enabled:hover {
+    background: var(--foreground);
+    color: var(--background);
+    opacity: 1;
+  }
+
+  html
+    button:not(
+      [role="radio"],
+      [aria-pressed],
+      [class*="flex-col"],
+      [class*="inset-0"],
+      [class*="rdp-day_button"],
+      [role="combobox"]
+    ):enabled:hover
+    * {
+    color: inherit;
+  }
+
+  html button[class*="bg-primary "]:enabled:hover {
+    background: var(--background);
+    color: var(--foreground);
+    outline: 1px solid var(--foreground);
+    outline-offset: -1px;
+  }
+}

@@ -1,4 +1,4 @@
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, toDotCurrency } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
 import { formatMaskedCurrency } from "@/lib/privacy";
 import { MaskedAmount } from "@/components/shared/MaskedAmount";
@@ -41,7 +41,7 @@ export function TransactionCard({
         <div className="flex items-center justify-between gap-3 sm:justify-end">
           <div className="text-right">
             <div
-              className={`font-mono text-base font-medium [overflow-wrap:anywhere] ${
+              className={`display-number font-mono text-2xl font-medium [overflow-wrap:anywhere] ${
                 transaction.type === "expense"
                   ? "text-destructive"
                   : "text-success"
@@ -49,13 +49,13 @@ export function TransactionCard({
             >
               {transaction.type === "expense" ? "-" : "+"}
               <MaskedAmount
-                value={formatCurrency(enteredAmount, entered)}
-                mask={formatMaskedCurrency(entered)}
+                value={toDotCurrency(formatCurrency(enteredAmount, entered))}
+                mask={toDotCurrency(formatMaskedCurrency(entered))}
                 sensitive={sensitive}
               />
             </div>
             {converted && (
-              <p className="font-mono text-[0.7rem] text-muted">
+              <p className="font-mono text-[0.8rem] text-muted">
                 <MaskedAmount
                   value={fillTemplate(t("convertedApprox"), {
                     amount: formatCurrency(transaction.amount, currency),

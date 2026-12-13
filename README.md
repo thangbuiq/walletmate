@@ -28,13 +28,38 @@ Get personalized insights
 
 </div>
 
-`walletmate` will also give you daily advice on how to save money, automatic tracking of your regular bills, and an app that works perfectly even without internet.
+`walletmate` is a mobile-first app you can install on your phone. It gives you simple saving tips from your own numbers and keeps working without internet.
 
 ## Why use walletmate
 
-- **Smart input**: easy receipt scan with AI or natural text input.
-- **Daily spending advice**: get simple tips on how to manage your money better.
-- **Smart bill detection**: we find out what bills you pay regularly.
+- **Smart input**: type a sentence, snap a receipt, or import a CSV, Excel, PDF or image file.
+- **Manual entry**: a plain form, one switch away from the AI input.
+- **Two currencies**: VND and USD per entry, converted with the exchange rate of that day.
+- **Saving tips**: short, local tips with the numbers behind them.
+- **Today at a glance**: spent today, spent this month and your logging streak.
+- **Charts**: monthly trend, spending pace and category breakdown.
+- **Privacy**: hide income until you tap the eye or press and hold.
+- **Offline first**: add, edit and delete offline; changes sync when you are back.
+- **Export**: an Excel file with summary, monthly and category sheets.
+
+## Install as an app
+
+Open walletmate in your browser and tap **Install** in the top banner. On iPhone and iPad, tap **Share**, then **Add to Home Screen**. The installed app runs full screen with pinch zoom turned off.
+
+## Look and themes
+
+The interface is inspired by Nothing: dot-matrix titles (Doto, or Handjet for Vietnamese), Space Grotesk text, Space Mono labels, rounded modules and a dot grid. Themes change colors only, each with light and dark:
+
+| Theme | Feel |
+| --- | --- |
+| Classic | Mint on near-black, blue on white |
+| **Nothing** | Strict monochrome with signal red |
+| Catppuccin | Soft pastel |
+| Dracula | Purple and pink |
+| Tokyo Night | Cool blue |
+| Gruvbox | Warm retro |
+
+See [DESIGN.md](DESIGN.md) for the full design system.
 
 ## See Smart Input in Action
 
@@ -94,21 +119,24 @@ walletmate/
 #### Frontend (walletmate-pwa-app)
 
 Next.js 15 Progressive Web App with:
-- AI-powered expense/income parsing (text & image)
-- Dark/light theme support
+- AI-powered expense/income parsing (text, image and file import)
+- Six color themes, each light and dark
 - Vietnamese & English localization
-- Offline-first PWA capabilities
+- Installable, offline-first PWA
+- GitHub login (NextAuth) and a demo account
 
-**Tech stack:** Next.js, React, TypeScript, Tailwind CSS, TanStack Query
+**Tech stack:** Next.js, React, TypeScript, Bun, Tailwind CSS, TanStack Query, Drizzle ORM, Postgres, Recharts, Serwist
 
 #### Backend (walletmate-api)
 
 Python FastAPI service providing:
 - Text parsing endpoint (`POST /api/parse-text`)
 - Image parsing endpoint (`POST /api/parse-image`)
-- OpenAI GPT-4o-mini integration
+- File batch parsing endpoint (`POST /api/parse-batch`)
+- Health check (`GET /api/health`), API docs at `/swagger`
+- OpenAI-compatible model (`gpt-4o-mini` by default, set with `OPENAI_MODEL`)
 
-**Tech stack:** Python 3.12, FastAPI, OpenAI SDK, Pydantic
+**Tech stack:** Python 3.12, FastAPI, LangChain, OpenAI, Pydantic
 
 ### Prerequisites
 

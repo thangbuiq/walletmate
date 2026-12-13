@@ -155,7 +155,10 @@ export function SmartInput({
   return (
     <div className="relative" onPaste={handlePaste}>
       <form onSubmit={handleSubmit} aria-busy={isParsing}>
-        <div className="flex items-center gap-2 overflow-hidden rounded-[4px] border border-border bg-card p-2 transition-colors focus-within:border-primary">
+        <div
+          data-segmented
+          className="flex items-center gap-2 overflow-hidden rounded-[4px] border border-border bg-card p-2 transition-colors focus-within:border-primary"
+        >
           {selectedImage ? (
             <div className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-[3px] border border-primary/30 bg-primary/5 pl-3">
               <ImageIcon

@@ -60,6 +60,7 @@ export function EntryPanel({ footer }: { footer?: React.ReactNode }) {
       <div
         role="radiogroup"
         aria-label={t("entryModeLabel")}
+        data-segmented
         className="grid w-full grid-cols-2 gap-1 rounded-[6px] border border-border bg-background p-1"
       >
         {(
@@ -76,7 +77,7 @@ export function EntryPanel({ footer }: { footer?: React.ReactNode }) {
               role="radio"
               aria-checked={active}
               onClick={() => choose(value)}
-              className={`flex min-h-11 cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-[4px] border px-3 font-sans text-sm transition-colors ${
+              className={`flex min-h-11 cursor-pointer touch-manipulation items-center justify-center gap-1.5 whitespace-nowrap rounded-[4px] border px-2 font-sans text-sm transition-colors ${
                 active
                   ? "border-primary/40 bg-card font-medium text-primary shadow-sm"
                   : "border-transparent text-muted hover:text-foreground"

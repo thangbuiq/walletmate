@@ -74,3 +74,11 @@ export function parseNumberInput(input: string): number {
   const value = parseFloat(normalized.replace(/[^\d.]/g, ""));
   return Number.isFinite(value) ? value : 0;
 }
+
+/**
+ * For dot-matrix numbers: Doto has no "₫" glyph, so it would fall back to
+ * another font and look broken. "đ" is in Doto and reads the same.
+ */
+export function toDotCurrency(text: string) {
+  return text.replaceAll("₫", "đ");
+}

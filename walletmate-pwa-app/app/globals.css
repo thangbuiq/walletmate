@@ -163,34 +163,17 @@
   --color-glow-subtle: var(--glow-subtle);
 
   /* Typography */
-  --font-sans: var(
-    --app-font-sans,
-    "DM Sans",
-    ui-sans-serif,
-    system-ui,
-    sans-serif
-  );
-  --font-serif: var(
-    --app-font-serif,
-    "Playfair Display",
-    ui-serif,
-    Georgia,
-    serif
-  );
-  --font-mono: var(
-    --app-font-mono,
-    "IBM Plex Mono",
-    ui-monospace,
-    "Cascadia Code",
-    monospace
-  );
+  --font-sans: var(--font-grotesk), ui-sans-serif, system-ui, sans-serif;
+  /* Card titles share the sans face; dot matrix is for display text only. */
+  --font-serif: var(--font-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-space-mono), ui-monospace, monospace;
 }
 
 /* Base styles */
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans);
+  font-family: var(--font-grotesk), ui-sans-serif, system-ui, sans-serif;
   font-size: 1rem;
   line-height: 1.7;
 }
@@ -210,7 +193,7 @@ body {
 h1,
 h2,
 h3 {
-  font-family: var(--font-serif);
+  font-family: var(--font-grotesk), ui-sans-serif, system-ui, sans-serif;
   font-weight: 400;
   letter-spacing: -0.02em;
   line-height: 1.1;
@@ -245,7 +228,7 @@ h3 {
 /* Mono labels / eyebrows / metadata */
 .eyebrow,
 .mono-label {
-  font-family: var(--font-mono);
+  font-family: var(--font-space-mono), ui-monospace, monospace;
   font-size: 0.7rem;
   letter-spacing: 0.15em;
   text-transform: uppercase;
@@ -255,9 +238,10 @@ h3 {
 /* Global transitions - minimal & purposeful */
 * {
   transition:
-    color 0.15s,
-    border-color 0.15s,
-    opacity 0.15s;
+    color 0.15s linear,
+    background-color 0.15s linear,
+    border-color 0.15s linear,
+    opacity 0.15s linear;
 }
 
 /* Entry animation */
@@ -566,7 +550,7 @@ hr {
 
 /* Transaction Amount Styling */
 .amount-mono {
-  font-family: var(--font-mono);
+  font-family: var(--font-space-mono), ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
 }

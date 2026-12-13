@@ -67,6 +67,7 @@ export function TransactionFields({
         <div
           role="radiogroup"
           aria-labelledby={`${idPrefix}-type`}
+          data-segmented
           className="grid grid-cols-2 gap-1 rounded-[3px] border border-border p-0.5 sm:flex"
         >
           {(["expense", "income"] as const).map((type) => {
@@ -126,6 +127,7 @@ export function TransactionFields({
             role="radiogroup"
             aria-label={t("currencyLabel")}
             title={currencyLocked ? t("currencyLocked") : undefined}
+            data-segmented
             className="grid shrink-0 grid-cols-2 gap-0.5 rounded-[3px] border border-border p-0.5"
           >
             {CURRENCIES.map((code) => {

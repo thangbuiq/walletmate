@@ -20,7 +20,7 @@ import { EntryPanel } from "@/components/shared/EntryPanel";
 import { DailyTips } from "@/components/dashboard/DailyTips";
 import { useTransactions } from "@/hooks/use-transactions";
 import { useI18n, useCurrency } from "@/lib/i18n";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, toDotCurrency } from "@/lib/utils";
 import { formatMaskedCurrency, MASKED_PERCENT } from "@/lib/privacy";
 import {
   buildCashFlowTrend,
@@ -313,7 +313,10 @@ export default function DashboardPage() {
             </div>
           </div>
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center sm:justify-start">
-            <div className="grid grid-cols-2 overflow-hidden rounded-[4px] border border-border sm:flex">
+            <div
+              data-segmented
+              className="grid grid-cols-2 gap-0.5 rounded-[4px] border border-border p-0.5 sm:flex"
+            >
               <button
                 type="button"
                 onClick={() => setOverviewMode("month")}
@@ -330,7 +333,7 @@ export default function DashboardPage() {
                 type="button"
                 onClick={() => setOverviewMode("year")}
                 aria-pressed={overviewMode === "year"}
-                className={`min-h-11 border-l border-border px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em] transition-colors ${
+                className={`min-h-11 px-3 font-mono text-[0.6rem] uppercase tracking-[0.12em] transition-colors ${
                   overviewMode === "year"
                     ? "bg-primary text-primary-foreground"
                     : "bg-card text-muted hover:text-foreground"
@@ -342,7 +345,7 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 sm:gap-5 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
           {isLoading &&
             overviewItems.map((item) => (
               <div
@@ -364,22 +367,22 @@ export default function DashboardPage() {
                 >
                   <div className="mb-3 flex min-w-0 items-center gap-2">
                     <Icon className={`h-4 w-4 shrink-0 ${item.iconColor}`} />
-                    <p className="min-w-0 font-mono text-[0.56rem] uppercase tracking-[0.08em] text-muted [overflow-wrap:anywhere] sm:text-[0.65rem] sm:tracking-[0.1em]">
+                    <p className="min-w-0 font-mono text-[0.75rem] uppercase tracking-[0.08em] text-muted [overflow-wrap:anywhere]">
                       {item.label}
                     </p>
                   </div>
-                  <p className="display-number mt-2 min-w-0 font-mono text-[0.82rem] font-medium leading-snug text-foreground tabular-nums [overflow-wrap:anywhere] min-[430px]:text-sm sm:text-xl">
+                  <p className="display-number mt-2 min-w-0 font-mono text-[1.75rem] font-medium leading-snug text-foreground tabular-nums [overflow-wrap:anywhere] lg:text-2xl">
                     <MaskedAmount
-                      value={item.value}
+                      value={toDotCurrency(item.value)}
                       sensitive={item.isIncomeRelated}
                       mask={
                         item.label === t("savingsRate")
                           ? MASKED_PERCENT
-                          : formatMaskedCurrency(currency)
+                          : toDotCurrency(formatMaskedCurrency(currency))
                       }
                     />
                   </p>
-                  <p className="mt-2 min-w-0 font-mono text-[0.56rem] uppercase leading-snug tracking-[0.06em] text-muted [overflow-wrap:anywhere] sm:text-[0.62rem] sm:tracking-[0.08em]">
+                  <p className="mt-2 min-w-0 font-mono text-[0.75rem] leading-snug text-muted [overflow-wrap:anywhere]">
                     <MaskedAmount
                       value={item.delta}
                       sensitive={item.isIncomeRelated}

@@ -49,7 +49,7 @@ export function TransactionsTable({
           <SortHeader label={t("date")} column={column} />
         ),
         cell: ({ row }) => (
-          <span className="whitespace-nowrap font-mono">
+          <span className="whitespace-nowrap font-mono text-base font-bold">
             {row.original.transactionDate}
           </span>
         ),

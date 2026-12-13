@@ -109,6 +109,13 @@ export function PalettePicker({ compact = false }: { compact?: boolean }) {
                 {v.name}
               </span>
             </span>
+            {/* Invites a try: a breathing signal border until chosen */}
+            {p.id === "nothing" && !active && (
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-px rounded-[inherit] border border-[#d71921] motion-safe:animate-pulse"
+              />
+            )}
             {active && (
               <span className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-primary-foreground">
                 <Check className="h-3 w-3" aria-hidden="true" />

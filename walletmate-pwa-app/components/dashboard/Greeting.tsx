@@ -37,7 +37,7 @@ export function Greeting({ name }: { name?: string | null }) {
     <p
       role="heading"
       aria-level={1}
-      className="flex min-h-[1.3em] items-center gap-2 font-serif text-[1.0625rem] font-normal leading-snug text-text-dim sm:text-[1.25rem]"
+      className="display-text flex min-h-[1.3em] items-center gap-2 leading-tight"
     >
       {pick && (
         <span className="motion-safe:animate-[fade-in_300ms_ease-out]">

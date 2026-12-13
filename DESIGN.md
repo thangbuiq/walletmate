@@ -31,55 +31,55 @@ colors:
     warning: "#9a6a0c"
 typography:
   display:
-    fontFamily: Playfair Display
+    fontFamily: Doto
     fontSize: 2.5rem
     fontWeight: 400
     lineHeight: 1.05
   card-title:
-    fontFamily: Playfair Display
+    fontFamily: Space Grotesk
     fontSize: 1.5rem
-    fontWeight: 400
+    fontWeight: 600
     lineHeight: 1.2
   greeting:
-    fontFamily: Playfair Display
-    fontSize: 1.0625rem
-    fontWeight: 400
+    fontFamily: Doto
+    fontSize: 1.5rem
+    fontWeight: 600
     lineHeight: 1.35
   body:
-    fontFamily: DM Sans
+    fontFamily: Space Grotesk
     fontSize: 1rem
     fontWeight: 400
     lineHeight: 1.5
   body-sm:
-    fontFamily: DM Sans
+    fontFamily: Space Grotesk
     fontSize: 0.875rem
     fontWeight: 400
     lineHeight: 1.5
   caption:
-    fontFamily: DM Sans
+    fontFamily: Space Grotesk
     fontSize: 0.75rem
     fontWeight: 400
     lineHeight: 1.4
   eyebrow:
-    fontFamily: IBM Plex Mono
+    fontFamily: Space Mono
     fontSize: 0.7rem
     fontWeight: 400
     letterSpacing: 0.15em
   label:
-    fontFamily: IBM Plex Mono
+    fontFamily: Space Mono
     fontSize: 0.7rem
     fontWeight: 400
     letterSpacing: 0.1em
   amount:
-    fontFamily: IBM Plex Mono
+    fontFamily: Space Mono
     fontSize: 1rem
     fontWeight: 500
     fontFeature: '"tnum"'
 rounded:
-  xs: 2px
-  sm: 3px
-  md: 4px
-  lg: 8px
+  xs: 10px
+  sm: 10px
+  md: 14px
+  lg: 14px
   sheet: 16px
 spacing:
   xs: 4px
@@ -114,13 +114,13 @@ components:
     backgroundColor: "{colors.dark.primary}"
     textColor: "{colors.dark.on-primary}"
     typography: "{typography.label}"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.sm}"
     height: 48px
   button-primary-light:
     backgroundColor: "{colors.light.primary}"
     textColor: "{colors.light.on-primary}"
     typography: "{typography.label}"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.sm}"
     height: 48px
   input:
     backgroundColor: "{colors.dark.background}"
@@ -197,18 +197,18 @@ WalletMate is a personal money tracker that should feel calm and precise,
 like a well-kept ledger in a terminal. It is dark-first and built for one
 hand on a phone; desktop gets the same layout with a sidebar.
 
-Three voices carry the interface:
+The look is inspired by Nothing and is the same in every theme. Three voices
+carry the interface:
 
-- **Serif (Playfair Display)** for moments of personality: page titles, card
-  titles and the time-of-day greeting.
-- **Sans (DM Sans)** for reading: descriptions, tips, settings.
-- **Mono (IBM Plex Mono)** for structure and numbers: eyebrows, labels,
-  amounts, dates. Money is always mono so digits line up.
+- **Dot matrix (Doto)** for display: page titles, the greeting and big
+  numbers. Vietnamese uses Handjet, because Doto has no Vietnamese letters.
+- **Sans (Space Grotesk)** for reading: card titles, descriptions, settings.
+- **Mono (Space Mono)** for structure: eyebrows, labels, dates.
 
-The app ships nine color themes (Classic plus Catppuccin, Dracula, Tokyo
-Night, Gruvbox, Nord, One, Solarized and Rosé Pine), each with a light and a
-dark variant. The tokens in this file are the **Classic** theme and act as the
-reference; see Colors for how other themes plug in.
+The app ships six color themes (Classic, Nothing, Catppuccin, Dracula, Tokyo
+Night and Gruvbox), each with a light and a dark variant. Themes change colors
+only; fonts and shapes live in `app/design.css`. The tokens in this file are
+the **Classic** theme and act as the reference.
 
 ## Colors
 
@@ -241,7 +241,7 @@ palette entry with both variants and every role filled.
 
 - **display** is for page titles only (one per page).
 - **card-title** heads each card and chart.
-- **greeting** is deliberately small and dim: friendly, not a headline.
+- **greeting** is the top line of the dashboard: uppercase dot matrix.
 - **eyebrow** is uppercase mono in the primary color and names a section
   ("ADD TRANSACTION", "OVERVIEW"). Keep it short; never two in a row without
   content between them.
@@ -267,9 +267,9 @@ Overlays (settings sheet, dialogs) dim and blur the page behind them.
 
 ## Shapes
 
-Small, crisp radii: 3px for inputs and controls, 4px for cards, 8px for
-segmented groups and dialogs on desktop, 16px for the top of bottom sheets.
-Avoid pill shapes except for the swatch check badge.
+Modular and softly rounded: 14px cards, 10px buttons and inputs, 12px
+segmented groups with concentric inner corners. Only switches are fully round.
+A dot grid backs the page and dividers are dashed.
 
 ## Motion & Micro-interaction
 
@@ -302,7 +302,8 @@ currency it was entered in; converted values are marked with "≈".
 - **Do** keep borders at full strength; no `border-border/50` style fades.
 - **Do** mask income amounts through `MaskedAmount` so "hide income" works
   everywhere.
-- **Don't** add shadows, gradients or glass effects.
+- **Don't** add shadows, gradients or glass effects (the dot grid is the one
+  background motif).
 - **Don't** add a second accent color or use red/green for non-money states.
 - **Don't** use emoji in UI copy; use lucide icons.
 - **Don't** write em dashes in copy or code; use a hyphen, comma or colon.
