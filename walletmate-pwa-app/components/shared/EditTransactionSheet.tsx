@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { Check, X } from "lucide-react";
 import { TransactionFields } from "@/components/forms/TransactionFields";
 import { useUpdateTransaction } from "@/hooks/use-transactions";
+import { playSound } from "@/lib/sound";
 import { useI18n } from "@/lib/i18n";
 import { toEditDraft } from "@/lib/transaction-helpers";
 import type { Transaction } from "@/types";
@@ -51,6 +52,7 @@ export function EditTransactionSheet({
       setError(t("amountRequired"));
       return;
     }
+    playSound("add");
     updateTransaction.mutate({
       id: transaction.id,
       // "" rather than nothing, so clearing the note really clears it.

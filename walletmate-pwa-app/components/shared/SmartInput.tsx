@@ -8,16 +8,19 @@ import {
   TransactionFields,
   type TransactionDraft,
 } from "@/components/forms/TransactionFields";
+import { useBurst } from "@/hooks/use-burst";
 import { useCreateTransaction } from "@/hooks/use-transactions";
 import { parseImage, parseText } from "@/lib/api";
 import { normalizeCategory } from "@/lib/categories";
 import { downscaleImage } from "@/lib/image";
 import { useI18n } from "@/lib/i18n";
+import { playSound } from "@/lib/sound";
 import {
   getCachedParse,
   parseCacheKey,
   setCachedParse,
 } from "@/lib/parse-cache";
+import { cn } from "@/lib/utils";
 import type { ParsedExpense } from "@/lib/validations/parse";
 
 const MAX_FILE_SIZE = 4 * 1024 * 1024; // matches the API limit
@@ -31,6 +34,7 @@ export function SmartInput({
 }) {
   const { t, language } = useI18n();
   const createTransaction = useCreateTransaction();
+  const [ringing, ring] = useBurst();
 
   const [text, setText] = useState("");
   const [draft, setDraft] = useState<TransactionDraft | null>(null);
@@ -57,6 +61,7 @@ export function SmartInput({
       return parsed;
     },
     onSuccess: (data) => {
+      playSound("done");
       setDraft({
         ...data,
         category: normalizeCategory(data.category, data.type),
@@ -64,6 +69,7 @@ export function SmartInput({
     },
     onError: (err) => {
       const message = friendlyError(err, t("parseError"));
+      playSound("error");
       setError(message);
       toast.error(t("parseFailed"), { description: message });
     },
@@ -77,6 +83,7 @@ export function SmartInput({
   }, []);
 
   const handleReject = useCallback(() => {
+    playSound("remove");
     setDraft(null);
     inputRef.current?.focus();
   }, []);
@@ -103,15 +110,20 @@ export function SmartInput({
     if (!text.trim() && !selectedImage) return;
     if (selectedImage && selectedImage.size > MAX_SOURCE_FILE_SIZE) return;
     setError(null);
+    // Also unlocks audio, so the sound when the AI finishes can play.
+    playSound("tap");
     parseMutation.mutate();
   };
 
   const handleApprove = () => {
     if (!draft) return;
     if (!(draft.amount > 0)) {
+      playSound("error");
       setError(t("amountRequired"));
       return;
     }
+    playSound("add");
+    ring();
     // Optimistic save: the row appears at once (or is queued offline).
     createTransaction.mutate({
       ...draft,
@@ -157,7 +169,10 @@ export function SmartInput({
       <form onSubmit={handleSubmit} aria-busy={isParsing}>
         <div
           data-segmented
-          className="flex items-center gap-2 overflow-hidden rounded-[4px] border border-border bg-card p-2 transition-colors focus-within:border-primary"
+          className={cn(
+            "flex items-center gap-2 overflow-hidden rounded-[4px] border border-border bg-card p-2 transition-colors focus-within:border-primary",
+            ringing && "sat-ring",
+          )}
         >
           {selectedImage ? (
             <div className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-[3px] border border-primary/30 bg-primary/5 pl-3">
@@ -227,7 +242,7 @@ export function SmartInput({
           <button
             type="submit"
             disabled={!canSubmit}
-            className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-[3px] bg-primary text-primary-foreground transition-opacity hover:opacity-85 disabled:opacity-50"
+            className="key-press flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-[3px] bg-primary text-primary-foreground transition-opacity hover:opacity-85 disabled:opacity-50"
             aria-label={t("send")}
           >
             {isParsing ? (
@@ -273,7 +288,7 @@ export function SmartInput({
       )}
 
       {draft && !isParsing && (
-        <div className="relative z-30 mt-3 w-full rounded-[4px] border border-border bg-card p-4 shadow-lg animate-in sm:p-5">
+        <div className="relative z-30 mt-3 w-full rounded-[4px] border border-border bg-card p-4 shadow-lg sat-pop sm:p-5">
           <div className="mb-3 flex items-center justify-between gap-3">
             <p className="font-mono text-[0.7rem] uppercase tracking-[0.15em] text-foreground">
               {t("previewTitle")}
@@ -295,7 +310,7 @@ export function SmartInput({
             <button
               type="button"
               onClick={handleApprove}
-              className="flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-[3px] bg-primary px-4 font-mono text-[0.8rem] uppercase tracking-[0.08em] text-primary-foreground transition-opacity hover:opacity-85"
+              className="key-press flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-[3px] bg-primary px-4 font-mono text-[0.8rem] uppercase tracking-[0.08em] text-primary-foreground transition-opacity hover:opacity-85"
             >
               <Check className="h-4 w-4" aria-hidden="true" />
               {t("approve")}

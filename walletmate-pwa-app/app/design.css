@@ -35,11 +35,35 @@ html.light[data-palette="nothing"] {
 }
 
 /* Dot-matrix display type: titles, headings, eyebrows and the greeting */
-html :is(h1, h2, h3, .eyebrow, .display-text) {
+html :is(h1, h2, h3, .eyebrow, .display-text, .page-title) {
   text-transform: uppercase;
   font-family: var(--dot-font);
   font-weight: 600;
   letter-spacing: 0;
+}
+
+/* A page title that is not an <h1> (the home greeting): same size as h1. */
+html .page-title {
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  line-height: 1.1;
+  color: var(--foreground);
+}
+
+/* One line that shrinks to fit. The dot font is monospaced (0.6em a letter),
+   so the width that fits is the box width divided by the letters. --chars is
+   set per line; the 0.7 leaves slack for wider accented capitals. Below 1.5rem it is cut off. */
+.page-title-fit {
+  container-type: inline-size;
+}
+
+html .page-title-fit > .page-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: min(
+    clamp(2.5rem, 5vw, 4rem),
+    max(1.5rem, calc(100cqw / (var(--chars, 14) * 0.7)))
+  );
 }
 
 /* Money stays in mono: far easier to read than dot matrix. */

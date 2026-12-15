@@ -11,66 +11,55 @@ export function dayPeriod(hour: number): DayPeriod {
 }
 
 /** `{name}` is replaced with the user's name (or dropped when unknown). */
-// Keep these short: the greeting is one line of wide dot-matrix type.
+// Keep these short: the greeting is one line of big dot-matrix type. The
+// greeting shrinks to fit when a name makes a line long, but a short base keeps
+// the type large for most names.
 const LINES: Record<Language, Record<DayPeriod, string[]>> = {
   vi: {
-    morning: [
-      "Chào sáng, {name}!",
-      "Ví ổn chứ, {name}?",
-      "Cà phê chưa, {name}?",
-      "Ngày mới vui nha!",
-    ],
-    noon: [
-      "Ăn trưa chưa, {name}?",
-      "Nghỉ trưa đi {name}!",
-      "Chào trưa, {name}!",
-    ],
+    morning: ["Chào {name}!", "Cà phê chưa?", "Ngày mới nha!", "Sáng vui nha!"],
+    noon: ["Ăn trưa chưa?", "Nghỉ tí nha!", "Chào {name}!"],
     afternoon: [
-      "Chào chiều, {name}!",
-      "Trà sữa không {name}?",
+      "Chào {name}!",
+      "Trà sữa hông?",
       "Cố lên {name}!",
-      "Ví còn khoẻ chứ?",
+      "Ví ổn chứ?",
     ],
     evening: [
-      "Chào tối, {name}!",
-      "Tổng kết chứ {name}?",
-      "Nghỉ ngơi đi {name}!",
+      "Chào {name}!",
+      "Tổng kết nha?",
+      "Nghỉ đi {name}!",
+      "Hôm nay ổn?",
     ],
-    night: [
-      "Ngủ sớm nha {name}!",
-      "Chào cú đêm {name}!",
-      "Đừng chốt đơn nha!",
-      "Ngủ ngon nha {name}!",
-    ],
+    night: ["Ngủ sớm nha!", "Cú đêm ơi!", "Đừng chốt đơn!", "Ngủ ngon nha!"],
   },
   en: {
     morning: [
-      "Good morning, {name}!",
-      "Rise and shine, {name}!",
-      "Coffee first, {name}?",
-      "A fresh page!",
+      "Morning, {name}!",
+      "Rise & shine!",
+      "Coffee time?",
+      "Fresh page!",
     ],
-    noon: ["Lunch time, {name}!", "Take a break, {name}!", "Hi there, {name}!"],
-    afternoon: [
-      "Good afternoon, {name}!",
-      "Boba time, {name}?",
-      "Keep going, {name}!",
-      "Wallet ok?",
-    ],
-    evening: [
-      "Good evening, {name}!",
-      "Wrap up, {name}?",
-      "Home yet, {name}?",
-      "Nice work, {name}!",
-    ],
-    night: [
-      "Go to sleep, {name}!",
-      "Hey, night owl!",
-      "No late shopping!",
-      "Sweet dreams, {name}!",
-    ],
+    noon: ["Lunch time!", "Break time?", "Hi, {name}!"],
+    afternoon: ["Hey {name}!", "Boba time?", "Keep going!", "Wallet ok?"],
+    evening: ["Hi, {name}!", "Wrap up?", "Nice work!", "Home yet?"],
+    night: ["Sleep tight!", "Night owl!", "No late buys!", "Sweet dreams!"],
   },
 };
+
+/**
+ * The part of a name to greet with: the given name, which is last in
+ * Vietnamese names and first in English ones. A single word stays as is.
+ */
+export function shortName(name: string | null | undefined, language: Language) {
+  const words = name?.trim().split(/\s+/).filter(Boolean) ?? [];
+  if (words.length === 0) return null;
+  return language === "vi" ? words[words.length - 1] : words[0];
+}
+
+/** Characters in a greeting, counting a letter with accents as one. */
+export function lineLength(line: string) {
+  return [...line.normalize("NFC")].length;
+}
 
 export function fillName(line: string, name?: string | null) {
   const clean = name?.trim();

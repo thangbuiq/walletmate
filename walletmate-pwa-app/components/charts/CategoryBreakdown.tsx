@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
+import { categoryLabel } from "@/lib/categories";
 import { useI18n } from "@/lib/i18n";
 import { formatCurrency } from "@/lib/utils";
 import type { CategorySpendPoint } from "@/lib/analytics";
@@ -54,6 +55,7 @@ export function CategoryBreakdown({
     const remainder = sorted.slice(visibleCount);
     const points = visible.map((item, index) => ({
       ...item,
+      category: categoryLabel(item.category, t),
       id: `category-${index}-${item.category}`,
       percent: (item.amount / total) * 100,
       color: CATEGORY_COLORS[index % CATEGORY_COLORS.length],

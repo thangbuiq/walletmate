@@ -248,6 +248,30 @@ h3 {
     scale 0.2s ease;
 }
 
+/* Radix positions floating content with a transform on this wrapper; the global
+   transition would animate it in from the top-left corner. Place it instantly
+   and let the content fade instead. */
+[data-radix-popper-content-wrapper] {
+  transition: none !important;
+}
+
+[data-radix-popper-content-wrapper] > [data-state="open"] {
+  animation: fade-in 0.15s ease-out both;
+}
+
+[data-radix-popper-content-wrapper] > [data-state="closed"] {
+  animation: fade-out 0.1s ease-in both;
+}
+
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
 /* Entry animation */
 @keyframes fadeUp {
   from {
@@ -292,6 +316,62 @@ h3 {
   .skeleton {
     animation: none;
   }
+}
+
+/* Satisfying feedback: a springy pop, an expanding ring and a key press. */
+@keyframes sat-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(0) scale(1.012);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes sat-ring {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 60%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 16px transparent;
+  }
+}
+
+@keyframes sat-check {
+  0% {
+    opacity: 0;
+    transform: scale(0.2) rotate(-25deg);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.45) rotate(6deg);
+  }
+  100% {
+    transform: scale(1) rotate(0);
+  }
+}
+
+.sat-pop {
+  animation: sat-pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.sat-ring {
+  animation: sat-ring 0.55s ease-out;
+}
+
+.sat-check {
+  animation: sat-check 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Pressed like a keycap: sinks and shrinks at once, springs back. */
+.key-press:active:not(:disabled) {
+  transform: translateY(1px) scale(0.96);
+  transition-duration: 0.04s;
 }
 
 /* Legacy animation support */
@@ -366,13 +446,24 @@ input[type="date"] {
   max-width: 100%;
 }
 
+input[type="date"] {
+  display: flex;
+  align-items: center;
+}
+
 input[type="date"]::-webkit-date-and-time-value {
-  min-height: 1.7em;
+  min-height: 0;
   margin: 0;
+  padding: 0;
   text-align: left;
+  line-height: normal;
 }
 
 @media (min-width: 640px) {
+  input[type="date"] {
+    justify-content: flex-end;
+  }
+
   input[type="date"]::-webkit-date-and-time-value {
     text-align: right;
   }

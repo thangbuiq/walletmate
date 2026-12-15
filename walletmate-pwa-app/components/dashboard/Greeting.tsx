@@ -2,7 +2,13 @@
 
 import { useSyncExternalStore } from "react";
 import { useI18n } from "@/lib/i18n";
-import { dayPeriod, fillName, pickGreeting } from "@/lib/greeting";
+import {
+  dayPeriod,
+  fillName,
+  lineLength,
+  pickGreeting,
+  shortName,
+} from "@/lib/greeting";
 import type { Language } from "@/lib/i18n/translations";
 
 // One pick per page load (and language), so it stays put while you use the
@@ -32,18 +38,26 @@ export function Greeting({ name }: { name?: string | null }) {
     () => null,
   );
 
+  const line = pick ? fillName(pick.line, shortName(name, language)) : "";
+
   return (
-    // Not an <h1>: the global h1 size (2.5rem+) would override this size.
-    <p
-      role="heading"
-      aria-level={1}
-      className="display-text flex min-h-[1.3em] items-center gap-2 leading-tight"
-    >
-      {pick && (
-        <span className="min-w-0 truncate motion-safe:animate-[fade-in_300ms_ease-out]">
-          {fillName(pick.line, name)}
-        </span>
-      )}
-    </p>
+    // The wrapper is the size reference: the title shrinks to stay on one line.
+    <div className="page-title-fit">
+      {/* Not an <h1>: the global h1 size (2.5rem+) would override this size. */}
+      <p
+        role="heading"
+        aria-level={1}
+        className="page-title min-h-[1.1em]"
+        style={
+          { "--chars": Math.max(lineLength(line), 1) } as React.CSSProperties
+        }
+      >
+        {pick && (
+          <span className="motion-safe:animate-[fade-in_300ms_ease-out]">
+            {line}
+          </span>
+        )}
+      </p>
+    </div>
   );
 }

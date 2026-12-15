@@ -15,7 +15,9 @@ import { toast } from "sonner";
 import { DataTable } from "@/components/ui/data-table";
 import { Toggle } from "@/components/ui/toggle";
 import { parseBatchFile } from "@/lib/api";
-import { useCurrency, useI18n } from "@/lib/i18n";
+import { categoryLabel } from "@/lib/categories";
+import { playSound } from "@/lib/sound";
+import { useCurrency, useI18n, type TranslationKey } from "@/lib/i18n";
 import { formatCurrency } from "@/lib/utils";
 import type { ParsedExpense } from "@/lib/validations/parse";
 
@@ -30,7 +32,7 @@ type BatchRow = ParsedExpense & {
 };
 
 export function BatchTransactionImport() {
-  const { language } = useI18n();
+  const { language, t } = useI18n();
   const { currency } = useCurrency();
   const queryClient = useQueryClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -39,6 +41,12 @@ export function BatchTransactionImport() {
   const [error, setError] = useState<string | null>(null);
   const [isParsing, setIsParsing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+
+  const fill = (key: TranslationKey, values: Record<string, number>) =>
+    Object.entries(values).reduce(
+      (text, [name, value]) => text.replace(`{${name}}`, String(value)),
+      t(key),
+    );
 
   const approvedCount = rows.filter((row) => row.approved).length;
 
@@ -58,14 +66,14 @@ export function BatchTransactionImport() {
       )
     ) {
       return {
-        title: "Unsupported file type",
-        description: "Upload a CSV, XLSX, PDF, JPG, PNG, WebP, or GIF file.",
+        title: t("batchUnsupportedTitle"),
+        description: t("batchUnsupportedDesc"),
       };
     }
     if (file.size > MAX_BATCH_FILE_SIZE) {
       return {
-        title: "File too large",
-        description: "Upload a smaller file. Maximum file size is 5 MB.",
+        title: t("batchTooLargeTitle"),
+        description: t("batchTooLargeDesc"),
       };
     }
     return null;
@@ -84,6 +92,7 @@ export function BatchTransactionImport() {
     }
 
     setError(null);
+    playSound("tap");
     setIsParsing(true);
     setFileName(file.name);
 
@@ -91,17 +100,22 @@ export function BatchTransactionImport() {
       const parsedRows = await parseBatchFile(file, language);
       if (parsedRows.length === 0) {
         setRows([]);
-        setError("No transactions were found in this file.");
-        toast.error("No transactions found", {
-          description: "Try another CSV, XLSX, PDF, or image file.",
+        setError(t("batchNoneError"));
+        toast.error(t("batchNoneTitle"), {
+          description: t("batchNoneDesc"),
         });
       } else if (parsedRows.length > MAX_BATCH_TRANSACTIONS) {
         setRows([]);
         setError(
-          `This file has ${parsedRows.length} transactions. Maximum ${MAX_BATCH_TRANSACTIONS} transactions per file.`,
+          fill("batchTooManyError", {
+            count: parsedRows.length,
+            max: MAX_BATCH_TRANSACTIONS,
+          }),
         );
-        toast.error("Too many transactions", {
-          description: `Split transactions into multiple files. Maximum ${MAX_BATCH_TRANSACTIONS} transactions per file.`,
+        toast.error(t("batchTooManyTitle"), {
+          description: fill("batchTooManyDesc", {
+            max: MAX_BATCH_TRANSACTIONS,
+          }),
         });
       } else {
         setRows(
@@ -111,13 +125,14 @@ export function BatchTransactionImport() {
             approved: true,
           })),
         );
-        toast.success("File parsed", {
-          description: `${parsedRows.length} transactions are ready for review.`,
+        playSound("done");
+        toast.success(t("batchParsedTitle"), {
+          description: fill("batchParsedDesc", { count: parsedRows.length }),
         });
       }
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : "Failed to parse file";
+        err instanceof Error ? err.message : t("batchParseFailFallback");
       try {
         const parsed = JSON.parse(message);
         if (parsed.redirect) {
@@ -129,7 +144,8 @@ export function BatchTransactionImport() {
       }
       console.error("[BatchTransactionImport] Parse error:", err);
       setError(message);
-      toast.error("Could not parse file", {
+      playSound("error");
+      toast.error(t("batchParseFailTitle"), {
         description: message,
       });
     } finally {
@@ -141,7 +157,7 @@ export function BatchTransactionImport() {
     () => [
       {
         id: "approved",
-        header: "Approve",
+        header: t("approve"),
         cell: ({ row }) => {
           const transaction = row.original;
           return (
@@ -151,21 +167,21 @@ export function BatchTransactionImport() {
               onPressedChange={() => toggleRow(transaction.id)}
               size="sm"
               className="w-24 data-[state=off]:border-destructive/40 data-[state=off]:bg-destructive/10 data-[state=off]:text-destructive"
-              aria-label={`Approve ${transaction.description}`}
+              aria-label={`${t("approve")} ${transaction.description}`}
             >
               {transaction.approved ? (
                 <Check className="h-4 w-4" />
               ) : (
                 <X className="h-4 w-4" />
               )}
-              {transaction.approved ? "Yes" : "No"}
+              {transaction.approved ? t("yes") : t("no")}
             </Toggle>
           );
         },
       },
       {
         accessorKey: "type",
-        header: "Type",
+        header: t("type"),
         cell: ({ row }) => (
           <span
             className={`font-mono text-[0.75rem] uppercase tracking-[0.08em] ${
@@ -174,13 +190,13 @@ export function BatchTransactionImport() {
                 : "text-destructive"
             }`}
           >
-            {row.original.type}
+            {row.original.type === "income" ? t("income") : t("expense")}
           </span>
         ),
       },
       {
         accessorKey: "amount",
-        header: "Amount",
+        header: t("amount"),
         cell: ({ row }) => (
           <span className="whitespace-nowrap font-mono">
             {formatCurrency(row.original.amount)}
@@ -189,21 +205,23 @@ export function BatchTransactionImport() {
       },
       {
         accessorKey: "category",
-        header: "Category",
+        header: t("category"),
         cell: ({ row }) => (
-          <span className="whitespace-nowrap">{row.original.category}</span>
+          <span className="whitespace-nowrap">
+            {categoryLabel(row.original.category, t)}
+          </span>
         ),
       },
       {
         accessorKey: "description",
-        header: "Description",
+        header: t("description"),
         cell: ({ row }) => (
           <span className="block min-w-48">{row.original.description}</span>
         ),
       },
       {
         accessorKey: "transactionDate",
-        header: "Date",
+        header: t("date"),
         cell: ({ row }) => (
           <span className="whitespace-nowrap font-mono">
             {row.original.transactionDate}
@@ -211,7 +229,7 @@ export function BatchTransactionImport() {
         ),
       },
     ],
-    [toggleRow],
+    [toggleRow, t],
   );
 
   const handleSaveApproved = async () => {
@@ -235,22 +253,22 @@ export function BatchTransactionImport() {
             syncStatus: "synced",
           }),
         });
-        if (!res.ok) throw new Error("Failed to save approved transactions");
+        if (!res.ok) throw new Error(t("batchSaveFailFallback"));
       }
       await queryClient.invalidateQueries({ queryKey: ["transactions"] });
       setRows([]);
       setFileName(null);
-      toast.success("Transactions imported", {
-        description: `${approvedRows.length} approved ${
-          approvedRows.length === 1 ? "transaction was" : "transactions were"
-        } saved.`,
+      playSound("add");
+      toast.success(t("batchImportedTitle"), {
+        description: fill("batchImportedDesc", { count: approvedRows.length }),
       });
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : "Failed to save rows";
+        err instanceof Error ? err.message : t("batchSaveRowsFallback");
       console.error("[BatchTransactionImport] Save error:", err);
       setError(message);
-      toast.error("Could not import transactions", {
+      playSound("error");
+      toast.error(t("batchImportFailTitle"), {
         description: message,
       });
     } finally {
@@ -266,16 +284,14 @@ export function BatchTransactionImport() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <span className="font-mono text-[0.75rem] uppercase tracking-[0.12em] text-primary">
-            Batch Import
+            {t("batchImport")}
           </span>
           <h2 className="mt-1 font-serif text-[1.7rem] leading-tight text-foreground sm:text-[2rem]">
-            CSV / Excel / PDF / Image{" "}
-            <span className="serif-accent">review</span>
+            {t("batchFormats")}{" "}
+            <span className="serif-accent">{t("batchReview")}</span>
           </h2>
           <p className="mt-2 max-w-xl font-sans text-sm leading-6 text-muted sm:text-base">
-            CSV, XLSX, PDF, JPG, PNG, WebP, or GIF. Up to{" "}
-            {MAX_BATCH_TRANSACTIONS} transactions and 5 MB per file. Upload a
-            smaller file or split transactions into multiple files if needed.
+            {fill("batchHint", { count: MAX_BATCH_TRANSACTIONS })}
           </p>
         </div>
 
@@ -290,7 +306,7 @@ export function BatchTransactionImport() {
           ) : (
             <Upload className="h-5 w-5" />
           )}
-          {isParsing ? "Parsing" : "Upload File"}
+          {isParsing ? t("parsing") : t("batchUpload")}
         </button>
       </div>
 
@@ -312,7 +328,7 @@ export function BatchTransactionImport() {
           <span className="min-w-0 flex-1 truncate">{fileName}</span>
           {rows.length > 0 && (
             <span className="font-mono text-xs text-muted">
-              {approvedCount}/{rows.length} approved
+              {approvedCount}/{rows.length} {t("batchApprovedCount")}
             </span>
           )}
         </div>
@@ -330,7 +346,7 @@ export function BatchTransactionImport() {
             columns={columns}
             data={rows}
             className="mt-5 min-w-full [&_table]:min-w-[760px]"
-            emptyLabel="No transactions found."
+            emptyLabel={t("batchEmpty")}
           />
 
           <div className="mt-4 flex flex-col gap-2 sm:flex-row">
@@ -345,7 +361,7 @@ export function BatchTransactionImport() {
               ) : (
                 <Check className="h-5 w-5" />
               )}
-              Save Approved ({approvedCount})
+              {t("batchSaveApproved")} ({approvedCount})
             </button>
             <button
               type="button"
@@ -358,12 +374,12 @@ export function BatchTransactionImport() {
               className="flex min-h-14 items-center justify-center gap-2 rounded-[3px] border border-border px-5 font-mono text-[0.8rem] uppercase tracking-[0.08em] text-muted transition-colors hover:border-primary hover:text-primary disabled:opacity-50"
             >
               <XCircle className="h-5 w-5" />
-              Clear
+              {t("batchClear")}
             </button>
           </div>
 
           <p className="mt-3 text-sm text-muted">
-            Approved total:{" "}
+            {t("batchApprovedTotal")}:{" "}
             {formatCurrency(
               rows
                 .filter((row) => row.approved)
