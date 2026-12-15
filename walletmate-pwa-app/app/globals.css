@@ -248,6 +248,30 @@ h3 {
     scale 0.2s ease;
 }
 
+/* Radix positions floating content with a transform on this wrapper; the global
+   transition would animate it in from the top-left corner. Place it instantly
+   and let the content fade instead. */
+[data-radix-popper-content-wrapper] {
+  transition: none !important;
+}
+
+[data-radix-popper-content-wrapper] > [data-state="open"] {
+  animation: fade-in 0.15s ease-out both;
+}
+
+[data-radix-popper-content-wrapper] > [data-state="closed"] {
+  animation: fade-out 0.1s ease-in both;
+}
+
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
 /* Entry animation */
 @keyframes fadeUp {
   from {
@@ -366,13 +390,24 @@ input[type="date"] {
   max-width: 100%;
 }
 
+input[type="date"] {
+  display: flex;
+  align-items: center;
+}
+
 input[type="date"]::-webkit-date-and-time-value {
-  min-height: 1.7em;
+  min-height: 0;
   margin: 0;
+  padding: 0;
   text-align: left;
+  line-height: normal;
 }
 
 @media (min-width: 640px) {
+  input[type="date"] {
+    justify-content: flex-end;
+  }
+
   input[type="date"]::-webkit-date-and-time-value {
     text-align: right;
   }

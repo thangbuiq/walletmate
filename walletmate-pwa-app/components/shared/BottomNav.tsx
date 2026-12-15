@@ -20,7 +20,7 @@ export function BottomNav() {
   const { t } = useI18n();
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 px-2 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-2 backdrop-blur-[12px] md:hidden">
+    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 p-1 pb-[max(env(safe-area-inset-bottom),0.25rem)] backdrop-blur-[12px] md:hidden">
       <ul className="grid grid-cols-3 gap-1">
         {navItems.map((item) => {
           const active = pathname.startsWith(item.href);
