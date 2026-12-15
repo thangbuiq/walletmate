@@ -49,6 +49,23 @@ html .page-title {
   color: var(--foreground);
 }
 
+/* One line that shrinks to fit. The dot font is monospaced (0.6em a letter),
+   so the width that fits is the box width divided by the letters. --chars is
+   set per line; the 0.7 leaves slack for wider accented capitals. Below 1.5rem it is cut off. */
+.page-title-fit {
+  container-type: inline-size;
+}
+
+html .page-title-fit > .page-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: min(
+    clamp(2.5rem, 5vw, 4rem),
+    max(1.5rem, calc(100cqw / (var(--chars, 14) * 0.7)))
+  );
+}
+
 /* Money stays in mono: far easier to read than dot matrix. */
 html .display-number {
   font-family: var(--font-space-mono), ui-monospace, monospace;
