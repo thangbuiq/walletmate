@@ -7,9 +7,12 @@ import {
   todayIso,
   type TransactionDraft,
 } from "@/components/forms/TransactionFields";
+import { useBurst } from "@/hooks/use-burst";
 import { useCreateTransaction } from "@/hooks/use-transactions";
 import { DEFAULT_CATEGORY } from "@/lib/categories";
 import { useI18n } from "@/lib/i18n";
+import { playSound } from "@/lib/sound";
+import { cn } from "@/lib/utils";
 
 function emptyDraft(previous?: TransactionDraft): TransactionDraft {
   return {
@@ -28,16 +31,20 @@ function emptyDraft(previous?: TransactionDraft): TransactionDraft {
 export function ManualEntry({ autoFocus = false }: { autoFocus?: boolean }) {
   const { t } = useI18n();
   const createTransaction = useCreateTransaction();
+  const [added, celebrate] = useBurst();
   const [draft, setDraft] = useState<TransactionDraft>(() => emptyDraft());
   const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
     if (!(draft.amount > 0)) {
+      playSound("error");
       setError(t("amountRequired"));
       return;
     }
     setError(null);
+    playSound("add");
+    celebrate();
     // Optimistic: the row shows up at once, so the form is ready right away.
     createTransaction.mutate({
       ...draft,
@@ -49,7 +56,10 @@ export function ManualEntry({ autoFocus = false }: { autoFocus?: boolean }) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-[4px] border border-border bg-card p-4 sm:p-5"
+      className={cn(
+        "rounded-[4px] border border-border bg-card p-4 sm:p-5",
+        added && "sat-ring",
+      )}
       aria-label={t("manualMode")}
     >
       <TransactionFields
@@ -68,9 +78,12 @@ export function ManualEntry({ autoFocus = false }: { autoFocus?: boolean }) {
       )}
       <button
         type="submit"
-        className="mt-4 flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-[3px] bg-primary px-4 font-mono text-[0.8rem] uppercase tracking-[0.08em] text-primary-foreground transition-opacity hover:opacity-85 disabled:opacity-50"
+        className="key-press mt-4 flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-[3px] bg-primary px-4 font-mono text-[0.8rem] uppercase tracking-[0.08em] text-primary-foreground transition-opacity hover:opacity-85 disabled:opacity-50"
       >
-        <Check className="h-4 w-4" aria-hidden="true" />
+        <Check
+          className={cn("h-4 w-4", added && "sat-check")}
+          aria-hidden="true"
+        />
         {t("addTransaction")}
       </button>
     </form>

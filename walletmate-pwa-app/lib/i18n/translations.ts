@@ -88,6 +88,10 @@ export const translations = {
     incomeHidden: "Thu nhập đang ẩn",
     incomeShownAnnounce: "Đang hiện số thu nhập",
     privacySection: "Quyền riêng tư",
+    soundEffects: "Âm thanh",
+    soundEffectsHint:
+      "Tiếng gõ phím cơ và rung nhẹ khi thêm giao dịch hoặc khi AI đọc xong.",
+    feedbackSection: "Trải nghiệm",
     displaySection: "Hiển thị",
     done: "Xong",
     close: "Đóng",
@@ -367,6 +371,10 @@ export const translations = {
     incomeHidden: "Income hidden",
     incomeShownAnnounce: "Income amounts shown",
     privacySection: "Privacy",
+    soundEffects: "Sound effects",
+    soundEffectsHint:
+      "Mechanical key clicks and a light buzz when you add a transaction or the AI finishes reading.",
+    feedbackSection: "Experience",
     displaySection: "Display",
     done: "Done",
     close: "Close",

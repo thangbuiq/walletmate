@@ -5,6 +5,7 @@ import { LogOut } from "lucide-react";
 import { AccountStatus } from "@/components/shared/AccountStatus";
 import { PalettePicker } from "@/components/shared/PalettePicker";
 import { PrivacySwitch } from "@/components/shared/PrivacySwitch";
+import { SoundSwitch } from "@/components/shared/SoundSwitch";
 import { ThemeModeSwitch } from "@/components/shared/ThemeModeSwitch";
 import { Segmented } from "@/components/ui/segmented";
 import { useCurrencyPreference } from "@/hooks/use-currency-preference";
@@ -67,6 +68,10 @@ export default function SettingsPage() {
           </p>
           <PalettePicker />
         </div>
+      </Section>
+
+      <Section title={t("feedbackSection")}>
+        <SoundSwitch className="py-3" />
       </Section>
 
       <Section title={t("account")}>

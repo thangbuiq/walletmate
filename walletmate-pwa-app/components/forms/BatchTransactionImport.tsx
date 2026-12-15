@@ -16,6 +16,7 @@ import { DataTable } from "@/components/ui/data-table";
 import { Toggle } from "@/components/ui/toggle";
 import { parseBatchFile } from "@/lib/api";
 import { categoryLabel } from "@/lib/categories";
+import { playSound } from "@/lib/sound";
 import { useCurrency, useI18n, type TranslationKey } from "@/lib/i18n";
 import { formatCurrency } from "@/lib/utils";
 import type { ParsedExpense } from "@/lib/validations/parse";
@@ -91,6 +92,7 @@ export function BatchTransactionImport() {
     }
 
     setError(null);
+    playSound("tap");
     setIsParsing(true);
     setFileName(file.name);
 
@@ -123,6 +125,7 @@ export function BatchTransactionImport() {
             approved: true,
           })),
         );
+        playSound("done");
         toast.success(t("batchParsedTitle"), {
           description: fill("batchParsedDesc", { count: parsedRows.length }),
         });
@@ -141,6 +144,7 @@ export function BatchTransactionImport() {
       }
       console.error("[BatchTransactionImport] Parse error:", err);
       setError(message);
+      playSound("error");
       toast.error(t("batchParseFailTitle"), {
         description: message,
       });
@@ -254,6 +258,7 @@ export function BatchTransactionImport() {
       await queryClient.invalidateQueries({ queryKey: ["transactions"] });
       setRows([]);
       setFileName(null);
+      playSound("add");
       toast.success(t("batchImportedTitle"), {
         description: fill("batchImportedDesc", { count: approvedRows.length }),
       });
@@ -262,6 +267,7 @@ export function BatchTransactionImport() {
         err instanceof Error ? err.message : t("batchSaveRowsFallback");
       console.error("[BatchTransactionImport] Save error:", err);
       setError(message);
+      playSound("error");
       toast.error(t("batchImportFailTitle"), {
         description: message,
       });

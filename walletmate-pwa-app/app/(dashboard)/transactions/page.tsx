@@ -15,6 +15,7 @@ import {
 } from "@/hooks/use-transactions";
 import { useCurrency, useI18n } from "@/lib/i18n";
 import { categoryLabel } from "@/lib/categories";
+import { playSound } from "@/lib/sound";
 import { createStoredChoice } from "@/lib/stored-choice";
 import { FileSpreadsheet, LayoutGrid, Search, Table2 } from "lucide-react";
 import { useConfirm } from "@/components/ui/confirm-dialog";
@@ -322,6 +323,7 @@ export default function TransactionsPage() {
                               confirmText: t("delete"),
                             })
                           ) {
+                            playSound("remove");
                             deleteTransaction.mutate(transaction.id);
                           }
                         }}
