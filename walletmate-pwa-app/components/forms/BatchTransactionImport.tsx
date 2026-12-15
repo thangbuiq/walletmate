@@ -15,6 +15,7 @@ import { toast } from "sonner";
 import { DataTable } from "@/components/ui/data-table";
 import { Toggle } from "@/components/ui/toggle";
 import { parseBatchFile } from "@/lib/api";
+import { categoryLabel } from "@/lib/categories";
 import { useCurrency, useI18n } from "@/lib/i18n";
 import { formatCurrency } from "@/lib/utils";
 import type { ParsedExpense } from "@/lib/validations/parse";
@@ -30,7 +31,7 @@ type BatchRow = ParsedExpense & {
 };
 
 export function BatchTransactionImport() {
-  const { language } = useI18n();
+  const { language, t } = useI18n();
   const { currency } = useCurrency();
   const queryClient = useQueryClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -191,7 +192,9 @@ export function BatchTransactionImport() {
         accessorKey: "category",
         header: "Category",
         cell: ({ row }) => (
-          <span className="whitespace-nowrap">{row.original.category}</span>
+          <span className="whitespace-nowrap">
+            {categoryLabel(row.original.category, t)}
+          </span>
         ),
       },
       {
@@ -211,7 +214,7 @@ export function BatchTransactionImport() {
         ),
       },
     ],
-    [toggleRow],
+    [toggleRow, t],
   );
 
   const handleSaveApproved = async () => {

@@ -37,10 +37,10 @@ export function Greeting({ name }: { name?: string | null }) {
     <p
       role="heading"
       aria-level={1}
-      className="display-text flex min-h-[1.3em] items-center gap-2 leading-tight"
+      className="page-title min-h-[1.1em] break-words"
     >
       {pick && (
-        <span className="min-w-0 truncate motion-safe:animate-[fade-in_300ms_ease-out]">
+        <span className="motion-safe:animate-[fade-in_300ms_ease-out]">
           {fillName(pick.line, name)}
         </span>
       )}

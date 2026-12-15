@@ -35,11 +35,18 @@ html.light[data-palette="nothing"] {
 }
 
 /* Dot-matrix display type: titles, headings, eyebrows and the greeting */
-html :is(h1, h2, h3, .eyebrow, .display-text) {
+html :is(h1, h2, h3, .eyebrow, .display-text, .page-title) {
   text-transform: uppercase;
   font-family: var(--dot-font);
   font-weight: 600;
   letter-spacing: 0;
+}
+
+/* A page title that is not an <h1> (the home greeting): same size as h1. */
+html .page-title {
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  line-height: 1.1;
+  color: var(--foreground);
 }
 
 /* Money stays in mono: far easier to read than dot matrix. */
