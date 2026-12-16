@@ -84,13 +84,15 @@ describe("buildTips", () => {
 });
 
 describe("parse cache", () => {
-  const parsed: ParsedExpense = {
-    type: "expense",
-    amount: 50_000,
-    category: "Ăn uống",
-    description: "coffee",
-    transactionDate: "2026-12-13",
-  };
+  const parsed: ParsedExpense[] = [
+    {
+      type: "expense",
+      amount: 50_000,
+      category: "Ăn uống",
+      description: "coffee",
+      transactionDate: "2026-12-13",
+    },
+  ];
 
   beforeEach(() => clearParseCache());
 

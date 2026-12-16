@@ -2,7 +2,7 @@ import type { ParsedExpense } from "@/lib/validations/parse";
 
 const MAX_ENTRIES = 50;
 
-type Entry = { value: ParsedExpense; day: string };
+type Entry = { value: ParsedExpense[]; day: string };
 const cache = new Map<string, Entry>();
 
 function today() {
@@ -14,7 +14,7 @@ export function parseCacheKey(text: string, language: string): string {
   return `${language}:${text.trim().replace(/\s+/g, " ").toLowerCase()}`;
 }
 
-export function getCachedParse(key: string): ParsedExpense | undefined {
+export function getCachedParse(key: string): ParsedExpense[] | undefined {
   const hit = cache.get(key);
   if (!hit) return undefined;
   // Relative dates ("today", "hôm qua") must be parsed again on another day.
@@ -25,7 +25,7 @@ export function getCachedParse(key: string): ParsedExpense | undefined {
   return hit.value;
 }
 
-export function setCachedParse(key: string, value: ParsedExpense) {
+export function setCachedParse(key: string, value: ParsedExpense[]) {
   if (!cache.has(key) && cache.size >= MAX_ENTRIES) {
     const oldest = cache.keys().next().value;
     if (oldest !== undefined) cache.delete(oldest);

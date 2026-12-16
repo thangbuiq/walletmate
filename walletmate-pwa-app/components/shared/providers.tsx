@@ -6,6 +6,7 @@ import { ThemeProvider } from "next-themes";
 import { useState } from "react";
 import { I18nProvider } from "@/lib/i18n";
 import { SmoothScrollProvider } from "@/components/smooth-scroll-provider";
+import { ApiWakeGate } from "@/components/shared/ApiWakeGate";
 import { PwaZoomLock } from "@/components/shared/PwaZoomLock";
 import { ConfirmDialogProvider } from "@/components/ui/confirm-dialog";
 import { Toaster } from "@/components/ui/sonner";
@@ -42,7 +43,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
             <OfflineSync />
             <PwaZoomLock />
             <ConfirmDialogProvider>
-              <SmoothScrollProvider>{children}</SmoothScrollProvider>
+              <ApiWakeGate>
+                <SmoothScrollProvider>{children}</SmoothScrollProvider>
+              </ApiWakeGate>
               <Toaster />
             </ConfirmDialogProvider>
           </QueryClientProvider>

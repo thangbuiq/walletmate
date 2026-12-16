@@ -1,4 +1,6 @@
-const RETRY_STATUS = new Set([408, 429, 500, 502, 503, 504]);
+// Not 500: the API already falls back to a backup model and to its rules, so a
+// 500 means those failed too and asking again would only repeat the AI call.
+const RETRY_STATUS = new Set([408, 429, 502, 503, 504]);
 const ATTEMPT_TIMEOUT_MS = 25_000;
 
 /**

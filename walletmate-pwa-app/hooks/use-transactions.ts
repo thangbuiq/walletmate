@@ -10,6 +10,7 @@ import {
 import { toast } from "sonner";
 import { useCurrency, useI18n } from "@/lib/i18n";
 import { toDisplayCurrency } from "@/lib/money";
+import { summarizeSaves, type SaveOutcome } from "@/lib/review";
 import {
   applyQueuedOps,
   isLocalId,
@@ -91,6 +92,8 @@ export function useCreateTransaction() {
     }: {
       clientId: string;
       payload: TransactionInput;
+      /** Part of a batch: the batch shows one toast for all of its items. */
+      silent?: boolean;
     }) => {
       try {
         const res = await send("/api/transactions", {
@@ -116,7 +119,11 @@ export function useCreateTransaction() {
         toLocalTransaction(clientId, payload),
         ...list,
       ]),
-    onSuccess: ({ queued }) => {
+    onSuccess: ({ queued }, { silent }) => {
+      if (silent) {
+        if (!queued) queryClient.invalidateQueries({ queryKey: KEY });
+        return;
+      }
       if (queued) {
         toast.success(t("savedOffline"), {
           description: t("savedOfflineDescription"),
@@ -126,8 +133,12 @@ export function useCreateTransaction() {
       toast.success(t("transactionSaved"));
       queryClient.invalidateQueries({ queryKey: KEY });
     },
-    onError: (error, _vars, context) => {
-      queryClient.setQueryData(KEY, context?.previous);
+    onError: (error, { clientId, silent }) => {
+      // Remove only this row: other optimistic rows (a batch) must stay.
+      queryClient.setQueryData<Transaction[]>(KEY, (old = []) =>
+        old.filter((item) => item.id !== clientId),
+      );
+      if (silent) return;
       toast.error(t("saveFailed"), {
         description: error instanceof Error ? error.message : undefined,
       });
@@ -152,7 +163,45 @@ export function useCreateTransaction() {
     [mutation, currency],
   );
 
-  return { ...mutation, mutate, mutateAsync };
+  /**
+   * Save several drafts at once (smart input with more than one item). Every
+   * row appears at once; one toast reports the result instead of one each.
+   */
+  const mutateMany = useCallback(
+    async (payloads: TransactionInput[]) => {
+      const outcomes: SaveOutcome[] = await Promise.all(
+        payloads.map((payload) =>
+          mutation
+            .mutateAsync({
+              clientId: newLocalId(),
+              payload: { ...payload, currency: payload.currency ?? currency },
+              silent: true,
+            })
+            .catch((error: unknown) =>
+              error instanceof Error ? error : new Error(String(error)),
+            ),
+        ),
+      );
+      const summary = summarizeSaves(outcomes);
+      const fill = (text: string) =>
+        text
+          .replace("{count}", String(summary.total))
+          .replace("{failed}", String(summary.failed));
+      if (summary.failed > 0) {
+        toast.error(fill(t("saveSomeFailed")));
+      } else if (summary.queued > 0) {
+        toast.success(fill(t("savedOfflineMany")), {
+          description: t("savedOfflineDescription"),
+        });
+      } else {
+        toast.success(fill(t("savedMany")));
+      }
+      return summary;
+    },
+    [mutation, currency, t],
+  );
+
+  return { ...mutation, mutate, mutateAsync, mutateMany };
 }
 
 export function useDeleteTransaction() {
