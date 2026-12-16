@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/select";
 import { categoriesFor, categoryForType } from "@/lib/categories";
 import { useCurrency, useI18n } from "@/lib/i18n";
+import { relativeDay } from "@/lib/relative-day";
 import { CURRENCIES } from "@/lib/money";
 import { formatNumberInput, parseNumberInput } from "@/lib/utils";
 import type { ParsedExpense } from "@/lib/validations/parse";
@@ -183,6 +184,12 @@ export function TransactionFields({
       <div className={rowClass}>
         <label htmlFor={`${idPrefix}-date`} className={labelClass}>
           {t("date")}
+          {value.transactionDate && (
+            <span className="text-muted">
+              {" · "}
+              {relativeDay(value.transactionDate, todayIso(), language)}
+            </span>
+          )}
         </label>
         <input
           id={`${idPrefix}-date`}

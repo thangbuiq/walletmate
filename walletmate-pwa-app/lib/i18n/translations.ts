@@ -21,6 +21,11 @@ export const translations = {
     // Smart Input
     smartInputPlaceholder: "VD: cà phê 50k",
     parsing: "Đang xử lý...",
+    parseStageReading: "Đang đọc",
+    parseStageThinking: "AI đang phân tích",
+    parseStageReceipt: "Đang đọc hóa đơn",
+    parseStageAlmost: "Sắp xong",
+    wakingUp: "Đang khởi động",
     previewTitle: "Xác nhận giao dịch",
     approve: "Đồng ý",
     reject: "Hủy bỏ",
@@ -34,6 +39,19 @@ export const translations = {
     invalidFileType: "Định dạng ảnh không hợp lệ. Vui lòng chọn file ảnh.",
     fileTooLarge: "Ảnh quá lớn (tối đa 4MB)",
     parseError: "Có lỗi xảy ra khi xử lý. Vui lòng thử lại.",
+    notTransactionText:
+      "Nội dung này có vẻ không phải giao dịch. Thử ghi món và số tiền, VD: “cà phê 35k”.",
+    notTransactionImage:
+      "Ảnh này có vẻ không phải hóa đơn hay giao dịch. Thử ảnh hóa đơn hoặc biên lai thật nhé.",
+    previewTitleMany: "Xác nhận {count} giao dịch",
+    approveAll: "Đồng ý tất cả",
+    reviewSpent: "Chi",
+    reviewReceived: "Thu",
+    reviewCheck: "Kiểm tra",
+    editDraft: "Sửa giao dịch",
+    ruleFallbackNotice:
+      "AI đang bận nên đã đọc nhanh bằng quy tắc. Kiểm tra lại số tiền và danh mục trước khi lưu.",
+    removeDraft: "Bỏ giao dịch này",
     imageAttachedPlaceholder: "Ảnh đã được chọn. Nhấn Gửi để xử lý.",
 
     // Transaction types
@@ -168,6 +186,9 @@ export const translations = {
     yes: "Có",
     no: "Không",
     transactionSaved: "Đã lưu giao dịch",
+    savedMany: "Đã lưu {count} giao dịch",
+    savedOfflineMany: "Đã lưu offline {count} giao dịch",
+    saveSomeFailed: "Không lưu được {failed}/{count} giao dịch. Hãy thử lại.",
     transactionUpdated: "Đã cập nhật giao dịch",
     transactionDeleted: "Đã xóa giao dịch",
     saveFailed: "Không thể lưu giao dịch",
@@ -219,6 +240,13 @@ export const translations = {
     batchNoneTitle: "Không tìm thấy giao dịch",
     batchNoneDesc: "Hãy thử file CSV, XLSX, PDF hoặc ảnh khác.",
     batchNoneError: "Không tìm thấy giao dịch nào trong file này.",
+    batchTruncated:
+      "File dài nên chỉ đọc được {count} giao dịch đầu. Hãy chia nhỏ file để nhập phần còn lại.",
+    batchNeedsReview:
+      "{count} dòng có số tiền không thấy trong file nên chưa được chọn. Hãy kiểm tra trước khi lưu.",
+    batchCheckAmount: "Kiểm tra",
+    batchTimeout:
+      "Đọc file quá lâu. Hãy thử lại hoặc chia file thành nhiều phần nhỏ hơn.",
     batchTooManyTitle: "Quá nhiều giao dịch",
     batchTooManyDesc:
       "Hãy chia thành nhiều file. Tối đa {max} giao dịch mỗi file.",
@@ -304,6 +332,11 @@ export const translations = {
     // Smart Input
     smartInputPlaceholder: "e.g. coffee 50k",
     parsing: "Parsing...",
+    parseStageReading: "Reading",
+    parseStageThinking: "AI is thinking",
+    parseStageReceipt: "Reading the receipt",
+    parseStageAlmost: "Almost done",
+    wakingUp: "Starting up",
     previewTitle: "Confirm transaction",
     approve: "Approve",
     reject: "Cancel",
@@ -317,6 +350,19 @@ export const translations = {
     invalidFileType: "Invalid file format. Please select an image.",
     fileTooLarge: "Image too large (max 4MB)",
     parseError: "An error occurred while processing. Please try again.",
+    notTransactionText:
+      "This doesn't look like a transaction. Try an item and an amount, e.g. “coffee 35k”.",
+    notTransactionImage:
+      "This image doesn't look like a bill or payment. Try a photo of a real receipt.",
+    previewTitleMany: "Confirm {count} transactions",
+    approveAll: "Approve all",
+    reviewSpent: "Spent",
+    reviewReceived: "Received",
+    reviewCheck: "Check",
+    editDraft: "Edit transaction",
+    ruleFallbackNotice:
+      "The AI is busy, so this was read with quick rules. Check the amount and category before saving.",
+    removeDraft: "Remove this transaction",
     imageAttachedPlaceholder: "Image attached. Press Send to process.",
 
     // Transaction types
@@ -452,6 +498,10 @@ export const translations = {
     yes: "Yes",
     no: "No",
     transactionSaved: "Transaction saved",
+    savedMany: "{count} transactions saved",
+    savedOfflineMany: "{count} transactions saved offline",
+    saveSomeFailed:
+      "{failed} of {count} transactions could not be saved. Please try again.",
     transactionUpdated: "Transaction updated",
     transactionDeleted: "Transaction deleted",
     saveFailed: "Could not save transaction",
@@ -503,6 +553,13 @@ export const translations = {
     batchNoneTitle: "No transactions found",
     batchNoneDesc: "Try another CSV, XLSX, PDF, or image file.",
     batchNoneError: "No transactions were found in this file.",
+    batchTruncated:
+      "The file is long, so only the first {count} transactions were read. Split it to import the rest.",
+    batchNeedsReview:
+      "{count} rows have an amount not found in the file, so they are not selected. Check them before saving.",
+    batchCheckAmount: "Check",
+    batchTimeout:
+      "Reading the file took too long. Try again or split it into smaller files.",
     batchTooManyTitle: "Too many transactions",
     batchTooManyDesc:
       "Split transactions into multiple files. Maximum {max} transactions per file.",

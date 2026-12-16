@@ -4,16 +4,19 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Camera, Check, ImageIcon, Loader2, X } from "lucide-react";
 import { toast } from "sonner";
+import type { TransactionDraft } from "@/components/forms/TransactionFields";
 import {
-  TransactionFields,
-  type TransactionDraft,
-} from "@/components/forms/TransactionFields";
+  DraftReview,
+  isSavable,
+  type ReviewItem,
+} from "@/components/shared/DraftReview";
+import { ParseProgress } from "@/components/shared/ParseProgress";
 import { useBurst } from "@/hooks/use-burst";
 import { useCreateTransaction } from "@/hooks/use-transactions";
-import { parseImage, parseText } from "@/lib/api";
+import { ApiError, MAX_NOTE_LENGTH, parseImage, parseText } from "@/lib/api";
 import { normalizeCategory } from "@/lib/categories";
 import { downscaleImage } from "@/lib/image";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, type TranslationKey } from "@/lib/i18n";
 import { playSound } from "@/lib/sound";
 import {
   getCachedParse,
@@ -26,6 +29,8 @@ import type { ParsedExpense } from "@/lib/validations/parse";
 const MAX_FILE_SIZE = 4 * 1024 * 1024; // matches the API limit
 const MAX_SOURCE_FILE_SIZE = 20 * 1024 * 1024; // before downscaling
 
+let nextKey = 0;
+
 export function SmartInput({
   onUseManual,
 }: {
@@ -37,9 +42,13 @@ export function SmartInput({
   const [ringing, ring] = useBurst();
 
   const [text, setText] = useState("");
-  const [draft, setDraft] = useState<TransactionDraft | null>(null);
+  const [drafts, setDrafts] = useState<ReviewItem[]>([]);
+  // In a list of several drafts, the one open for editing.
+  const [expandedKey, setExpandedKey] = useState<number | null>(null);
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Set when the AI was busy and the API's quick rules read the note instead.
+  const [fromRules, setFromRules] = useState(false);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const uploadInputRef = useRef<HTMLInputElement>(null);
@@ -47,28 +56,44 @@ export function SmartInput({
   // One AI call at a time; repeated text is answered from the cache.
   const parseMutation = useMutation({
     networkMode: "always",
-    mutationFn: async (): Promise<ParsedExpense> => {
+    mutationFn: async (): Promise<{
+      items: ParsedExpense[];
+      fromRules: boolean;
+    }> => {
       if (selectedImage) {
         const upload = await downscaleImage(selectedImage);
         if (upload.size > MAX_FILE_SIZE) throw new Error(t("fileTooLarge"));
-        return parseImage(upload);
+        return { items: await parseImage(upload, language), fromRules: false };
       }
       const key = parseCacheKey(text, language);
       const cached = getCachedParse(key);
-      if (cached) return cached;
-      const parsed = await parseText(text.trim(), language);
-      setCachedParse(key, parsed);
-      return parsed;
+      if (cached) return { items: cached, fromRules: false };
+      const result = await parseText(text.trim(), language);
+      const fromRules = result.source === "rules";
+      // Only AI answers are kept: a fallback guess should be retried later.
+      if (!fromRules) setCachedParse(key, result.transactions);
+      return { items: result.transactions, fromRules };
     },
-    onSuccess: (data) => {
+    onSuccess: ({ items: data, fromRules }) => {
       playSound("done");
-      setDraft({
-        ...data,
-        category: normalizeCategory(data.category, data.type),
-      });
+      setFromRules(fromRules);
+      setExpandedKey(null);
+      setDrafts(
+        data.map((item) => ({
+          key: nextKey++,
+          flagged: item.needsReview === true,
+          draft: {
+            type: item.type,
+            amount: item.amount,
+            category: normalizeCategory(item.category, item.type),
+            description: item.description,
+            transactionDate: item.transactionDate,
+          },
+        })),
+      );
     },
     onError: (err) => {
-      const message = friendlyError(err, t("parseError"));
+      const message = friendlyError(err, t("parseError"), t);
       playSound("error");
       setError(message);
       toast.error(t("parseFailed"), { description: message });
@@ -77,14 +102,16 @@ export function SmartInput({
 
   const resetInput = useCallback(() => {
     setText("");
-    setDraft(null);
+    setDrafts([]);
+    setExpandedKey(null);
+    setFromRules(false);
     setSelectedImage(null);
     setError(null);
   }, []);
 
   const handleReject = useCallback(() => {
     playSound("remove");
-    setDraft(null);
+    setDrafts([]);
     inputRef.current?.focus();
   }, []);
 
@@ -115,20 +142,44 @@ export function SmartInput({
     parseMutation.mutate();
   };
 
+  const removeDraft = (key: number) => {
+    playSound("remove");
+    setDrafts((current) => current.filter((item) => item.key !== key));
+  };
+
+  const updateDraft = (key: number, draft: TransactionDraft) => {
+    // An edit is the user's own check: the "check this" flag can go.
+    setDrafts((current) =>
+      current.map((item) =>
+        item.key === key ? { key, draft, flagged: false } : item,
+      ),
+    );
+    if (error) setError(null);
+  };
+
   const handleApprove = () => {
-    if (!draft) return;
-    if (!(draft.amount > 0)) {
+    if (drafts.length === 0) return;
+    const missing = drafts.find((item) => !isSavable(item));
+    if (missing) {
       playSound("error");
       setError(t("amountRequired"));
+      // Open the row that needs an amount, so it is clear which one.
+      setExpandedKey(missing.key);
       return;
     }
     playSound("add");
     ring();
-    // Optimistic save: the row appears at once (or is queued offline).
-    createTransaction.mutate({
+    // Optimistic save: rows appear at once (or are queued offline).
+    const payloads = drafts.map(({ draft }) => ({
       ...draft,
       description: draft.description.trim() || undefined,
-    });
+    }));
+    if (payloads.length === 1) {
+      createTransaction.mutate(payloads[0]);
+    } else {
+      // One toast for the whole batch.
+      void createTransaction.mutateMany(payloads);
+    }
     resetInput();
     inputRef.current?.focus();
   };
@@ -151,17 +202,21 @@ export function SmartInput({
     }
   };
 
+  const hasDrafts = drafts.length > 0;
+
   useEffect(() => {
-    if (!draft) return;
+    if (!hasDrafts) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") handleReject();
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [draft, handleReject]);
+  }, [hasDrafts, handleReject]);
 
   const isParsing = parseMutation.isPending;
   const isBusy = isParsing;
+  // Show a counter only near the limit, so short notes stay uncluttered.
+  const nearLimit = text.length >= MAX_NOTE_LENGTH * 0.8;
   const canSubmit = (text.trim() !== "" || selectedImage !== null) && !isBusy;
 
   return (
@@ -218,8 +273,11 @@ export function SmartInput({
                 enterKeyHint="send"
                 autoComplete="off"
                 value={text}
+                maxLength={MAX_NOTE_LENGTH}
+                aria-describedby={nearLimit ? "smart-input-count" : undefined}
                 onChange={(e) => {
-                  setText(e.target.value);
+                  // maxLength stops typing; slice also covers paste and IME.
+                  setText(e.target.value.slice(0, MAX_NOTE_LENGTH));
                   if (error) setError(null);
                 }}
                 placeholder={t("smartInputPlaceholder")}
@@ -254,18 +312,26 @@ export function SmartInput({
         </div>
       </form>
 
+      {nearLimit && !selectedImage && (
+        <p
+          id="smart-input-count"
+          className={`mt-1 text-right font-mono text-[11px] tabular-nums ${
+            text.length >= MAX_NOTE_LENGTH ? "text-destructive" : "text-muted"
+          }`}
+        >
+          {text.length}/{MAX_NOTE_LENGTH}
+        </p>
+      )}
+
       <p className="sr-only" aria-live="polite">
-        {isParsing ? t("parsing") : draft ? t("previewTitle") : ""}
+        {isParsing ? t("parsing") : hasDrafts ? t("previewTitle") : ""}
       </p>
 
       {isParsing && (
-        <div
-          className="mt-3 space-y-3 rounded-[4px] border border-border bg-card p-4"
-          aria-hidden="true"
-        >
-          <div className="skeleton h-3 w-1/3" />
-          <div className="skeleton h-9 w-full" />
-          <div className="skeleton h-9 w-2/3" />
+        <div className="mt-3 space-y-3 rounded-[4px] border border-border bg-card p-4">
+          <ParseProgress kind={selectedImage ? "image" : "text"} />
+          <div className="skeleton h-9 w-full" aria-hidden="true" />
+          <div className="skeleton h-9 w-2/3" aria-hidden="true" />
         </div>
       )}
 
@@ -287,60 +353,43 @@ export function SmartInput({
         </p>
       )}
 
-      {draft && !isParsing && (
-        <div className="relative z-30 mt-3 w-full rounded-[4px] border border-border bg-card p-4 shadow-lg sat-pop sm:p-5">
-          <div className="mb-3 flex items-center justify-between gap-3">
-            <p className="font-mono text-[0.7rem] uppercase tracking-[0.15em] text-foreground">
-              {t("previewTitle")}
-            </p>
-          </div>
-
-          <div className="rounded-[3px] border border-border bg-background p-3 sm:p-4">
-            <TransactionFields
-              value={draft}
-              onChange={(next) => {
-                setDraft(next);
-                if (error) setError(null);
-              }}
-              idPrefix="review"
-            />
-          </div>
-
-          <div className="mt-4 flex flex-col gap-2 min-[430px]:flex-row">
-            <button
-              type="button"
-              onClick={handleApprove}
-              className="key-press flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-[3px] bg-primary px-4 font-mono text-[0.8rem] uppercase tracking-[0.08em] text-primary-foreground transition-opacity hover:opacity-85"
-            >
-              <Check className="h-4 w-4" aria-hidden="true" />
-              {t("approve")}
-            </button>
-            <button
-              type="button"
-              onClick={handleReject}
-              className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-[3px] border border-border px-5 font-mono text-[0.8rem] uppercase tracking-[0.08em] text-muted transition-colors hover:border-primary hover:text-primary"
-            >
-              <X className="h-4 w-4" aria-hidden="true" />
-              {t("reject")}
-            </button>
-          </div>
-        </div>
+      {hasDrafts && !isParsing && (
+        <DraftReview
+          items={drafts}
+          fromRules={fromRules}
+          expandedKey={expandedKey}
+          onExpand={setExpandedKey}
+          onChange={updateDraft}
+          onRemove={removeDraft}
+          onApprove={handleApprove}
+          onReject={handleReject}
+        />
       )}
     </div>
   );
 }
 
-/** The API client packs `{message, redirect}` as JSON; show just the message. */
-function friendlyError(err: unknown, fallback: string): string {
+const NOT_TRANSACTION_MESSAGES: Record<string, TranslationKey> = {
+  not_transaction_text: "notTransactionText",
+  not_transaction_image: "notTransactionImage",
+};
+
+/** A short, translated message for the user; raw browser errors stay hidden. */
+function friendlyError(
+  err: unknown,
+  fallback: string,
+  t: (key: TranslationKey) => string,
+): string {
+  if (err instanceof ApiError) {
+    const key = err.code ? NOT_TRANSACTION_MESSAGES[err.code] : undefined;
+    if (key) return t(key);
+    if (err.status >= 500) return fallback;
+    return err.message || fallback;
+  }
   // Network failures carry raw browser text ("Failed to fetch"): hide it.
   if (err instanceof TypeError) return fallback;
   if (err instanceof DOMException) return fallback;
   const message = err instanceof Error ? err.message : "";
   if (message.startsWith("Network error")) return fallback;
-  try {
-    const parsed = JSON.parse(message) as { message?: string };
-    return parsed.message || fallback;
-  } catch {
-    return message || fallback;
-  }
+  return message || fallback;
 }

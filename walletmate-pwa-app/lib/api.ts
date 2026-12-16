@@ -1,5 +1,9 @@
 import { fetchWithRetry } from "@/lib/retry";
-import type { ParsedExpense } from "@/lib/validations/parse";
+import {
+  parseResultSchema,
+  type ParsedExpense,
+  type ParseResult,
+} from "@/lib/validations/parse";
 
 const API_URL =
   typeof window === "undefined"
@@ -9,40 +13,114 @@ const API_URL =
     : (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000");
 
 /**
- * Parse expense/income from text using the Python FastAPI backend.
+ * An error answered by the API. `code` says what went wrong
+ * (e.g. "not_transaction_text") so the UI can show its own translated text.
+ */
+/** Longest note smart input accepts; keep equal to MAX_TEXT_LENGTH in the API. */
+export const MAX_NOTE_LENGTH = 500;
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+    readonly code?: string,
+    readonly redirect?: string,
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
+/** The user's local date, so "today" / "hôm qua" follow their clock. */
+function localToday(): string {
+  const now = new Date();
+  const offset = now.getTimezoneOffset() * 60_000;
+  return new Date(now.getTime() - offset).toISOString().slice(0, 10);
+}
+
+async function toApiError(res: Response, fallback: string): Promise<ApiError> {
+  try {
+    const body = (await res.json()) as {
+      error?: string;
+      code?: string;
+      redirect?: string;
+    };
+    return new ApiError(
+      body.error || fallback,
+      res.status,
+      body.code,
+      body.redirect,
+    );
+  } catch {
+    // Not JSON (e.g. a proxy error page).
+    const text = `${res.status} ${res.statusText}`.trim();
+    return new ApiError(text || fallback, res.status);
+  }
+}
+
+async function readResult(res: Response, fallback: string) {
+  if (!res.ok) throw await toApiError(res, fallback);
+  return parseResultSchema.parse(await res.json());
+}
+
+/**
+ * Ping the API so a sleeping serverless instance starts. Resolves true once it
+ * answers; false on any error or after `timeoutMs`. Never throws.
+ */
+export async function wakeApi(timeoutMs = 5_000): Promise<boolean> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(`${API_URL}/api/health`, {
+      cache: "no-store",
+      signal: controller.signal,
+    });
+    return res.ok;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Longest a batch file may take: files are parsed in parallel chunks. */
+const BATCH_TIMEOUT_MS = 90_000;
+
+/**
+ * Parse one or more transactions from a typed note ("cafe 30k, grab 45k").
+ * `source` is "rules" when the AI was unavailable and the API's fallback answered.
  */
 export async function parseText(
   text: string,
   language: "vi" | "en",
-): Promise<ParsedExpense> {
+): Promise<ParseResult> {
   const res = await fetchWithRetry((signal) =>
     fetch(`${API_URL}/api/parse-text`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text, language }),
+      body: JSON.stringify({
+        // The API rejects longer notes; never send more than it accepts.
+        text: text.slice(0, MAX_NOTE_LENGTH),
+        language,
+        today: localToday(),
+      }),
       signal,
     }),
   );
-
-  if (!res.ok) {
-    const error = await res.json();
-    if (error.redirect) {
-      throw new Error(
-        JSON.stringify({ message: error.error, redirect: error.redirect }),
-      );
-    }
-    throw new Error(error.error || "Failed to parse text");
-  }
-
-  return res.json() as Promise<ParsedExpense>;
+  return readResult(res, "Failed to parse text");
 }
 
 /**
- * Parse expense/income from an image receipt using the Python FastAPI backend.
+ * Parse the transaction shown on a receipt, bill or payment screenshot.
  */
-export async function parseImage(file: File): Promise<ParsedExpense> {
+export async function parseImage(
+  file: File,
+  language: "vi" | "en",
+): Promise<ParsedExpense[]> {
   const formData = new FormData();
   formData.append("image", file);
+  formData.append("language", language);
+  formData.append("today", localToday());
 
   let res: Response;
   try {
@@ -60,55 +138,33 @@ export async function parseImage(file: File): Promise<ParsedExpense> {
     );
   }
 
-  if (!res.ok) {
-    // Try to parse error as JSON, fall back to text
-    let errorMessage = `Request failed with status ${res.status}`;
-    try {
-      const error = await res.json();
-      if (error.redirect) {
-        throw new Error(
-          JSON.stringify({ message: error.error, redirect: error.redirect }),
-        );
-      }
-      errorMessage = error.error || errorMessage;
-    } catch {
-      // Response is not JSON - use status text
-      errorMessage = `${res.status} ${res.statusText}`.trim() || errorMessage;
-    }
-    throw new Error(errorMessage);
-  }
-
-  return res.json() as Promise<ParsedExpense>;
+  const result = await readResult(res, "Failed to parse image");
+  return result.transactions;
 }
 
 /**
- * Parse transactions from a CSV/XLSX file using the Python FastAPI backend.
+ * Parse transactions from a CSV/XLSX/PDF file or an image of a list.
  */
 export async function parseBatchFile(
   file: File,
   language: "vi" | "en",
-): Promise<ParsedExpense[]> {
+): Promise<ParseResult> {
   const formData = new FormData();
   formData.append("file", file);
 
-  const res = await fetch(
-    `${API_URL}/api/parse-batch?language=${encodeURIComponent(language)}`,
-    {
+  const params = new URLSearchParams({ language, today: localToday() });
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}/api/parse-batch?${params}`, {
       method: "POST",
       body: formData,
-    },
-  );
-
-  if (!res.ok) {
-    const error = await res.json();
-    if (error.redirect) {
-      throw new Error(
-        JSON.stringify({ message: error.error, redirect: error.redirect }),
-      );
+      signal: AbortSignal.timeout(BATCH_TIMEOUT_MS),
+    });
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "TimeoutError") {
+      throw new ApiError("Parsing the file took too long", 408, "timeout");
     }
-    throw new Error(error.error || "Failed to parse batch file");
+    throw err;
   }
-
-  const data = (await res.json()) as { transactions: ParsedExpense[] };
-  return data.transactions;
+  return readResult(res, "Failed to parse batch file");
 }

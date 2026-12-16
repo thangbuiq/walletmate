@@ -4,6 +4,7 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 import { useQueryClient } from "@tanstack/react-query";
 import {
+  AlertTriangle,
   Check,
   FileSpreadsheet,
   Loader2,
@@ -14,7 +15,7 @@ import {
 import { toast } from "sonner";
 import { DataTable } from "@/components/ui/data-table";
 import { Toggle } from "@/components/ui/toggle";
-import { parseBatchFile } from "@/lib/api";
+import { ApiError, parseBatchFile } from "@/lib/api";
 import { categoryLabel } from "@/lib/categories";
 import { playSound } from "@/lib/sound";
 import { useCurrency, useI18n, type TranslationKey } from "@/lib/i18n";
@@ -39,6 +40,7 @@ export function BatchTransactionImport() {
   const [fileName, setFileName] = useState<string | null>(null);
   const [rows, setRows] = useState<BatchRow[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [isParsing, setIsParsing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -49,6 +51,7 @@ export function BatchTransactionImport() {
     );
 
   const approvedCount = rows.filter((row) => row.approved).length;
+  const reviewCount = rows.filter((row) => row.needsReview).length;
 
   const toggleRow = useCallback((id: string) => {
     setRows((current) =>
@@ -92,12 +95,16 @@ export function BatchTransactionImport() {
     }
 
     setError(null);
+    setNotice(null);
     playSound("tap");
     setIsParsing(true);
     setFileName(file.name);
 
     try {
-      const parsedRows = await parseBatchFile(file, language);
+      const { transactions: parsedRows, truncated } = await parseBatchFile(
+        file,
+        language,
+      );
       if (parsedRows.length === 0) {
         setRows([]);
         setError(t("batchNoneError"));
@@ -122,26 +129,45 @@ export function BatchTransactionImport() {
           parsedRows.map((row, index) => ({
             ...row,
             id: `${file.name}-${index}-${row.transactionDate}-${row.amount}`,
-            approved: true,
+            // An amount not found in the file waits for the user to check it.
+            approved: !row.needsReview,
           })),
         );
+        if (truncated) {
+          setNotice(fill("batchTruncated", { count: parsedRows.length }));
+        }
         playSound("done");
         toast.success(t("batchParsedTitle"), {
           description: fill("batchParsedDesc", { count: parsedRows.length }),
         });
       }
     } catch (err) {
-      const message =
-        err instanceof Error ? err.message : t("batchParseFailFallback");
-      try {
-        const parsed = JSON.parse(message);
-        if (parsed.redirect) {
-          window.location.href = parsed.redirect;
-          return;
-        }
-      } catch {
-        // Keep the original message.
+      if (err instanceof ApiError && err.code === "no_transactions") {
+        setRows([]);
+        setError(t("batchNoneError"));
+        playSound("error");
+        toast.error(t("batchNoneTitle"), { description: t("batchNoneDesc") });
+        return;
       }
+      if (err instanceof ApiError && err.code === "timeout") {
+        setRows([]);
+        setError(t("batchTimeout"));
+        playSound("error");
+        toast.error(t("batchParseFailTitle"), {
+          description: t("batchTimeout"),
+        });
+        return;
+      }
+      if (err instanceof ApiError && err.redirect) {
+        window.location.href = err.redirect;
+        return;
+      }
+      const message =
+        err instanceof ApiError && err.status >= 500
+          ? t("batchParseFailFallback")
+          : err instanceof Error
+            ? err.message
+            : t("batchParseFailFallback");
       console.error("[BatchTransactionImport] Parse error:", err);
       setError(message);
       playSound("error");
@@ -198,8 +224,17 @@ export function BatchTransactionImport() {
         accessorKey: "amount",
         header: t("amount"),
         cell: ({ row }) => (
-          <span className="whitespace-nowrap font-mono">
+          <span className="flex items-center gap-1.5 whitespace-nowrap font-mono">
             {formatCurrency(row.original.amount)}
+            {row.original.needsReview && (
+              <span
+                className="inline-flex items-center gap-1 rounded-[3px] border border-warning/40 bg-warning/10 px-1.5 py-0.5 font-mono text-[0.65rem] uppercase tracking-[0.08em] text-warning"
+                title={t("batchCheckAmount")}
+              >
+                <AlertTriangle className="h-3 w-3" aria-hidden="true" />
+                {t("batchCheckAmount")}
+              </span>
+            )}
           </span>
         ),
       },
@@ -258,6 +293,7 @@ export function BatchTransactionImport() {
       await queryClient.invalidateQueries({ queryKey: ["transactions"] });
       setRows([]);
       setFileName(null);
+      setNotice(null);
       playSound("add");
       toast.success(t("batchImportedTitle"), {
         description: fill("batchImportedDesc", { count: approvedRows.length }),
@@ -340,6 +376,22 @@ export function BatchTransactionImport() {
         </p>
       )}
 
+      {notice && (
+        <p className="mt-3 rounded-[3px] border border-border bg-background px-3 py-2 text-sm text-muted">
+          {notice}
+        </p>
+      )}
+
+      {rows.length > 0 && reviewCount > 0 && (
+        <p className="mt-3 flex items-start gap-2 rounded-[3px] border border-warning/40 bg-warning/10 px-3 py-2 text-sm text-foreground">
+          <AlertTriangle
+            className="mt-0.5 h-4 w-4 shrink-0 text-warning"
+            aria-hidden="true"
+          />
+          {fill("batchNeedsReview", { count: reviewCount })}
+        </p>
+      )}
+
       {rows.length > 0 && (
         <>
           <DataTable
@@ -369,6 +421,7 @@ export function BatchTransactionImport() {
                 setRows([]);
                 setFileName(null);
                 setError(null);
+                setNotice(null);
               }}
               disabled={isSaving}
               className="flex min-h-14 items-center justify-center gap-2 rounded-[3px] border border-border px-5 font-mono text-[0.8rem] uppercase tracking-[0.08em] text-muted transition-colors hover:border-primary hover:text-primary disabled:opacity-50"
