@@ -2,7 +2,10 @@
 
 import { signOut } from "next-auth/react";
 import { LogOut } from "lucide-react";
-import { AccountStatus } from "@/components/shared/AccountStatus";
+import {
+  AccountStatus,
+  useIsDemoAccount,
+} from "@/components/shared/AccountStatus";
 import { PalettePicker } from "@/components/shared/PalettePicker";
 import { PrivacySwitch } from "@/components/shared/PrivacySwitch";
 import { SoundSwitch } from "@/components/shared/SoundSwitch";
@@ -34,6 +37,7 @@ function Section({
 export default function SettingsPage() {
   const { t, language, setLanguage } = useI18n();
   const { currency, choose: chooseCurrency } = useCurrencyPreference();
+  const isDemo = useIsDemoAccount();
 
   return (
     <div className="space-y-6">
@@ -83,7 +87,7 @@ export default function SettingsPage() {
           className="-mx-4 flex min-h-11 w-[calc(100%+2rem)] cursor-pointer items-center gap-3 px-4 py-3 text-left font-sans text-[1rem] text-destructive"
         >
           <LogOut className="h-4 w-4" aria-hidden="true" />
-          {t("signOut")}
+          {t(isDemo ? "exitDemo" : "signOut")}
         </button>
       </Section>
     </div>

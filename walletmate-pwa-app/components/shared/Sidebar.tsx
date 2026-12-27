@@ -1,7 +1,10 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { AccountStatus } from "@/components/shared/AccountStatus";
+import {
+  AccountStatus,
+  useIsDemoAccount,
+} from "@/components/shared/AccountStatus";
 import { PrivacySwitch } from "@/components/shared/PrivacySwitch";
 import { PalettePicker } from "@/components/shared/PalettePicker";
 import Link from "next/link";
@@ -22,6 +25,7 @@ const links = [
 export function Sidebar() {
   const pathname = usePathname();
   const { t, language, setLanguage } = useI18n();
+  const isDemo = useIsDemoAccount();
   const { currency, choose: chooseCurrency } = useCurrencyPreference();
   const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
@@ -176,7 +180,7 @@ export function Sidebar() {
           className="flex w-full items-center gap-2 rounded-[3px] px-3 py-2 font-mono text-[0.75rem] uppercase tracking-[0.1em] text-text-dim transition-colors hover:text-foreground cursor-pointer"
         >
           <LogOut className="h-3.5 w-3.5" />
-          {t("signOut")}
+          {t(isDemo ? "exitDemo" : "signOut")}
         </button>
       </div>
     </aside>

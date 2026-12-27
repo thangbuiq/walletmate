@@ -17,6 +17,7 @@ export const translations = {
     transactions: "Giao dịch",
     settings: "Cài đặt",
     signOut: "Đăng xuất",
+    exitDemo: "Thoát demo",
 
     // Smart Input
     smartInputPlaceholder: "VD: cà phê 50k",
@@ -282,7 +283,8 @@ export const translations = {
     language: "Ngôn ngữ",
     account: "Tài khoản",
     signedInWithGithub: "Bạn đã đăng nhập với GitHub",
-    demoAccountNotice: "Đây chỉ là tài khoản demo.",
+    demoAccountNotice:
+      "Đây là tài khoản demo. Đăng nhập bằng GitHub để lưu giao dịch của bạn.",
 
     // Auth
     signIn: "Đăng nhập",
@@ -328,6 +330,7 @@ export const translations = {
     transactions: "Transactions",
     settings: "Settings",
     signOut: "Sign out",
+    exitDemo: "Exit demo",
 
     // Smart Input
     smartInputPlaceholder: "e.g. coffee 50k",
@@ -595,7 +598,8 @@ export const translations = {
     language: "Language",
     account: "Account",
     signedInWithGithub: "Signed in with GitHub as",
-    demoAccountNotice: "This is only a demo account.",
+    demoAccountNotice:
+      "This is a demo account. Sign in with your GitHub to save your transactions.",
 
     // Auth
     signIn: "Sign in",

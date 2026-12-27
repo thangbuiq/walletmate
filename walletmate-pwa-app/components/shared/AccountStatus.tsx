@@ -5,13 +5,18 @@ import { useSession } from "next-auth/react";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
+export function useIsDemoAccount() {
+  const { data: session } = useSession();
+  return session?.user?.id === "demo-user";
+}
+
 /** Says which account is signed in: a GitHub user or the shared demo. */
 export function AccountStatus({ className }: { className?: string }) {
   const { t } = useI18n();
   const { data: session } = useSession();
   const username = session?.user?.githubUsername;
 
-  const demo = session?.user?.id === "demo-user";
+  const demo = useIsDemoAccount();
 
   if (!username && !demo) return null;
 
